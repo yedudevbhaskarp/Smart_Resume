@@ -1,0 +1,115 @@
+Defaulting to user installation because normal site-packages is not writeable
+Collecting spacy
+  Obtaining dependency information for spacy from https://files.pythonhosted.org/packages/9b/13/a542ac9b61d071f3328fda1fd8087b523fb7a4f2c340010bc70b1f762485/spacy-3.8.11-cp311-cp311-win_amd64.whl.metadata
+  Using cached spacy-3.8.11-cp311-cp311-win_amd64.whl.metadata (28 kB)
+Collecting spacy-legacy<3.1.0,>=3.0.11 (from spacy)
+  Obtaining dependency information for spacy-legacy<3.1.0,>=3.0.11 from https://files.pythonhosted.org/packages/c3/55/12e842c70ff8828e34e543a2c7176dac4da006ca6901c9e8b43efab8bc6b/spacy_legacy-3.0.12-py2.py3-none-any.whl.metadata
+  Downloading spacy_legacy-3.0.12-py2.py3-none-any.whl.metadata (2.8 kB)
+Collecting spacy-loggers<2.0.0,>=1.0.0 (from spacy)
+  Obtaining dependency information for spacy-loggers<2.0.0,>=1.0.0 from https://files.pythonhosted.org/packages/33/78/d1a1a026ef3af911159398c939b1509d5c36fe524c7b644f34a5146c4e16/spacy_loggers-1.0.5-py3-none-any.whl.metadata
+  Downloading spacy_loggers-1.0.5-py3-none-any.whl.metadata (23 kB)
+Collecting murmurhash<1.1.0,>=0.28.0 (from spacy)
+  Obtaining dependency information for murmurhash<1.1.0,>=0.28.0 from https://files.pythonhosted.org/packages/82/ed/812103a7f353eba2d83655b08205e13a38c93b4db0692f94756e1eb44516/murmurhash-1.0.15-cp311-cp311-win_amd64.whl.metadata
+  Downloading murmurhash-1.0.15-cp311-cp311-win_amd64.whl.metadata (2.3 kB)
+Collecting cymem<2.1.0,>=2.0.2 (from spacy)
+  Obtaining dependency information for cymem<2.1.0,>=2.0.2 from https://files.pythonhosted.org/packages/21/0f/f94c6950edbfc2aafb81194fc40b6cacc8e994e9359d3cb4328c5705b9b5/cymem-2.0.13-cp311-cp311-win_amd64.whl.metadata
+  Downloading cymem-2.0.13-cp311-cp311-win_amd64.whl.metadata (9.9 kB)
+Collecting preshed<3.1.0,>=3.0.2 (from spacy)
+  Obtaining dependency information for preshed<3.1.0,>=3.0.2 from https://files.pythonhosted.org/packages/88/b5/2e6ee5ab19b03e7983fc5e1850c812fb71dc178dd140d6aca3b45306bdf7/preshed-3.0.12-cp311-cp311-win_amd64.whl.metadata
+  Downloading preshed-3.0.12-cp311-cp311-win_amd64.whl.metadata (2.6 kB)
+Collecting thinc<8.4.0,>=8.3.4 (from spacy)
+  Obtaining dependency information for thinc<8.4.0,>=8.3.4 from https://files.pythonhosted.org/packages/4c/4e/449d29e33f7ddda6ba1b9e06de3ea5155c2dc33c21f438f8faafebde4e13/thinc-8.3.10-cp311-cp311-win_amd64.whl.metadata
+  Downloading thinc-8.3.10-cp311-cp311-win_amd64.whl.metadata (15 kB)
+Collecting wasabi<1.2.0,>=0.9.1 (from spacy)
+  Obtaining dependency information for wasabi<1.2.0,>=0.9.1 from https://files.pythonhosted.org/packages/06/7c/34330a89da55610daa5f245ddce5aab81244321101614751e7537f125133/wasabi-1.1.3-py3-none-any.whl.metadata
+  Downloading wasabi-1.1.3-py3-none-any.whl.metadata (28 kB)
+Collecting srsly<3.0.0,>=2.4.3 (from spacy)
+  Obtaining dependency information for srsly<3.0.0,>=2.4.3 from https://files.pythonhosted.org/packages/60/69/d6afaef1a8d5192fd802752115c7c3cc104493a7d604b406112b8bc2b610/srsly-2.5.2-cp311-cp311-win_amd64.whl.metadata
+  Downloading srsly-2.5.2-cp311-cp311-win_amd64.whl.metadata (20 kB)
+Collecting catalogue<2.1.0,>=2.0.6 (from spacy)
+  Obtaining dependency information for catalogue<2.1.0,>=2.0.6 from https://files.pythonhosted.org/packages/9e/96/d32b941a501ab566a16358d68b6eb4e4acc373fab3c3c4d7d9e649f7b4bb/catalogue-2.0.10-py3-none-any.whl.metadata
+  Downloading catalogue-2.0.10-py3-none-any.whl.metadata (14 kB)
+Collecting weasel<0.5.0,>=0.4.2 (from spacy)
+  Obtaining dependency information for weasel<0.5.0,>=0.4.2 from https://files.pythonhosted.org/packages/a4/74/a148b41572656904a39dfcfed3f84dd1066014eed94e209223ae8e9d088d/weasel-0.4.3-py3-none-any.whl.metadata
+  Downloading weasel-0.4.3-py3-none-any.whl.metadata (4.6 kB)
+Collecting typer-slim<1.0.0,>=0.3.0 (from spacy)
+  Obtaining dependency information for typer-slim<1.0.0,>=0.3.0 from https://files.pythonhosted.org/packages/b4/84/e97abf10e4a699194ff07fd586ec7f4cf867d9d04bead559a65f9e7aff84/typer_slim-0.21.0-py3-none-any.whl.metadata
+  Downloading typer_slim-0.21.0-py3-none-any.whl.metadata (16 kB)
+Requirement already satisfied: tqdm<5.0.0,>=4.38.0 in c:\users\anasa\appdata\roaming\python\python311\site-packages (from spacy) (4.67.1)
+Requirement already satisfied: numpy>=1.19.0 in c:\users\anasa\appdata\roaming\python\python311\site-packages (from spacy) (1.26.4)
+Requirement already satisfied: requests<3.0.0,>=2.13.0 in c:\users\anasa\appdata\roaming\python\python311\site-packages (from spacy) (2.32.5)
+Collecting pydantic!=1.8,!=1.8.1,<3.0.0,>=1.7.4 (from spacy)
+  Obtaining dependency information for pydantic!=1.8,!=1.8.1,<3.0.0,>=1.7.4 from https://files.pythonhosted.org/packages/5a/87/b70ad306ebb6f9b585f114d0ac2137d792b48be34d732d60e597c2f8465a/pydantic-2.12.5-py3-none-any.whl.metadata
+  Downloading pydantic-2.12.5-py3-none-any.whl.metadata (90 kB)
+     ---------------------------------------- 90.6/90.6 kB 1.7 MB/s eta 0:00:00
+Requirement already satisfied: jinja2 in c:\users\anasa\appdata\roaming\python\python311\site-packages (from spacy) (3.1.6)
+Requirement already satisfied: setuptools in c:\program files\python311\lib\site-packages (from spacy) (65.5.0)
+Requirement already satisfied: packaging>=20.0 in c:\users\anasa\appdata\roaming\python\python311\site-packages (from spacy) (23.2)
+Collecting annotated-types>=0.6.0 (from pydantic!=1.8,!=1.8.1,<3.0.0,>=1.7.4->spacy)
+  Obtaining dependency information for annotated-types>=0.6.0 from https://files.pythonhosted.org/packages/78/b6/6307fbef88d9b5ee7421e68d78a9f162e0da4900bc5f5793f6d3d0e34fb8/annotated_types-0.7.0-py3-none-any.whl.metadata
+  Downloading annotated_types-0.7.0-py3-none-any.whl.metadata (15 kB)
+Collecting pydantic-core==2.41.5 (from pydantic!=1.8,!=1.8.1,<3.0.0,>=1.7.4->spacy)
+  Obtaining dependency information for pydantic-core==2.41.5 from https://files.pythonhosted.org/packages/11/66/f14d1d978ea94d1bc21fc98fcf570f9542fe55bfcc40269d4e1a21c19bf7/pydantic_core-2.41.5-cp311-cp311-win_amd64.whl.metadata
+  Downloading pydantic_core-2.41.5-cp311-cp311-win_amd64.whl.metadata (7.4 kB)
+Requirement already satisfied: typing-extensions>=4.14.1 in c:\users\anasa\appdata\roaming\python\python311\site-packages (from pydantic!=1.8,!=1.8.1,<3.0.0,>=1.7.4->spacy) (4.15.0)
+Collecting typing-inspection>=0.4.2 (from pydantic!=1.8,!=1.8.1,<3.0.0,>=1.7.4->spacy)
+  Obtaining dependency information for typing-inspection>=0.4.2 from https://files.pythonhosted.org/packages/dc/9b/47798a6c91d8bdb567fe2698fe81e0c6b7cb7ef4d13da4114b41d239f65d/typing_inspection-0.4.2-py3-none-any.whl.metadata
+  Downloading typing_inspection-0.4.2-py3-none-any.whl.metadata (2.6 kB)
+Requirement already satisfied: charset_normalizer<4,>=2 in c:\users\anasa\appdata\roaming\python\python311\site-packages (from requests<3.0.0,>=2.13.0->spacy) (3.4.3)
+Requirement already satisfied: idna<4,>=2.5 in c:\users\anasa\appdata\roaming\python\python311\site-packages (from requests<3.0.0,>=2.13.0->spacy) (3.10)
+Requirement already satisfied: urllib3<3,>=1.21.1 in c:\users\anasa\appdata\roaming\python\python311\site-packages (from requests<3.0.0,>=2.13.0->spacy) (2.5.0)
+Requirement already satisfied: certifi>=2017.4.17 in c:\users\anasa\appdata\roaming\python\python311\site-packages (from requests<3.0.0,>=2.13.0->spacy) (2025.8.3)
+Collecting blis<1.4.0,>=1.3.0 (from thinc<8.4.0,>=8.3.4->spacy)
+  Obtaining dependency information for blis<1.4.0,>=1.3.0 from https://files.pythonhosted.org/packages/ea/44/b749f8777b020b420bceaaf60f66432fc30cc904ca5b69640ec9cbef11ed/blis-1.3.3-cp311-cp311-win_amd64.whl.metadata
+  Downloading blis-1.3.3-cp311-cp311-win_amd64.whl.metadata (7.7 kB)
+Collecting confection<1.0.0,>=0.0.1 (from thinc<8.4.0,>=8.3.4->spacy)
+  Obtaining dependency information for confection<1.0.0,>=0.0.1 from https://files.pythonhosted.org/packages/0c/00/3106b1854b45bd0474ced037dfe6b73b90fe68a68968cef47c23de3d43d2/confection-0.1.5-py3-none-any.whl.metadata
+  Downloading confection-0.1.5-py3-none-any.whl.metadata (19 kB)
+Requirement already satisfied: colorama in c:\users\anasa\appdata\roaming\python\python311\site-packages (from tqdm<5.0.0,>=4.38.0->spacy) (0.4.6)
+Requirement already satisfied: click>=8.0.0 in c:\users\anasa\appdata\roaming\python\python311\site-packages (from typer-slim<1.0.0,>=0.3.0->spacy) (8.3.0)
+Collecting cloudpathlib<1.0.0,>=0.7.0 (from weasel<0.5.0,>=0.4.2->spacy)
+  Obtaining dependency information for cloudpathlib<1.0.0,>=0.7.0 from https://files.pythonhosted.org/packages/ae/8a/c4bb04426d608be4a3171efa2e233d2c59a5c8937850c10d098e126df18e/cloudpathlib-0.23.0-py3-none-any.whl.metadata
+  Downloading cloudpathlib-0.23.0-py3-none-any.whl.metadata (16 kB)
+Collecting smart-open<8.0.0,>=5.2.1 (from weasel<0.5.0,>=0.4.2->spacy)
+  Obtaining dependency information for smart-open<8.0.0,>=5.2.1 from https://files.pythonhosted.org/packages/ad/95/bc978be7ea0babf2fb48a414b6afaad414c6a9e8b1eafc5b8a53c030381a/smart_open-7.5.0-py3-none-any.whl.metadata
+  Downloading smart_open-7.5.0-py3-none-any.whl.metadata (24 kB)
+Requirement already satisfied: MarkupSafe>=2.0 in c:\users\anasa\appdata\roaming\python\python311\site-packages (from jinja2->spacy) (3.0.2)
+Collecting wrapt (from smart-open<8.0.0,>=5.2.1->weasel<0.5.0,>=0.4.2->spacy)
+  Obtaining dependency information for wrapt from https://files.pythonhosted.org/packages/70/5d/8f3d7eea52f22638748f74b102e38fdf88cb57d08ddeb7827c476a20b01b/wrapt-2.0.1-cp311-cp311-win_amd64.whl.metadata
+  Downloading wrapt-2.0.1-cp311-cp311-win_amd64.whl.metadata (9.2 kB)
+Downloading spacy-3.8.11-cp311-cp311-win_amd64.whl (15.3 MB)
+   ---------------------------------------- 15.3/15.3 MB 10.4 MB/s eta 0:00:00
+Downloading catalogue-2.0.10-py3-none-any.whl (17 kB)
+Downloading cymem-2.0.13-cp311-cp311-win_amd64.whl (40 kB)
+   ---------------------------------------- 40.1/40.1 kB 1.9 MB/s eta 0:00:00
+Downloading murmurhash-1.0.15-cp311-cp311-win_amd64.whl (25 kB)
+Downloading preshed-3.0.12-cp311-cp311-win_amd64.whl (117 kB)
+   ---------------------------------------- 117.7/117.7 kB 7.2 MB/s eta 0:00:00
+Downloading pydantic-2.12.5-py3-none-any.whl (463 kB)
+   ---------------------------------------- 463.6/463.6 kB 7.3 MB/s eta 0:00:00
+Downloading pydantic_core-2.41.5-cp311-cp311-win_amd64.whl (2.0 MB)
+   ---------------------------------------- 2.0/2.0 MB 9.9 MB/s eta 0:00:00
+Downloading spacy_legacy-3.0.12-py2.py3-none-any.whl (29 kB)
+Downloading spacy_loggers-1.0.5-py3-none-any.whl (22 kB)
+Downloading srsly-2.5.2-cp311-cp311-win_amd64.whl (654 kB)
+   --------------------------------------- 654.1/654.1 kB 13.7 MB/s eta 0:00:00
+Downloading thinc-8.3.10-cp311-cp311-win_amd64.whl (1.8 MB)
+   ---------------------------------------- 1.8/1.8 MB 12.6 MB/s eta 0:00:00
+Downloading typer_slim-0.21.0-py3-none-any.whl (47 kB)
+   ---------------------------------------- 47.2/47.2 kB ? eta 0:00:00
+Downloading wasabi-1.1.3-py3-none-any.whl (27 kB)
+Downloading weasel-0.4.3-py3-none-any.whl (50 kB)
+   ---------------------------------------- 50.8/50.8 kB 2.5 MB/s eta 0:00:00
+Downloading annotated_types-0.7.0-py3-none-any.whl (13 kB)
+Downloading blis-1.3.3-cp311-cp311-win_amd64.whl (6.2 MB)
+   ---------------------------------------- 6.2/6.2 MB 4.8 MB/s eta 0:00:00
+Downloading cloudpathlib-0.23.0-py3-none-any.whl (62 kB)
+   ---------------------------------------- 62.8/62.8 kB 3.3 MB/s eta 0:00:00
+Downloading confection-0.1.5-py3-none-any.whl (35 kB)
+Downloading smart_open-7.5.0-py3-none-any.whl (63 kB)
+   ---------------------------------------- 63.9/63.9 kB ? eta 0:00:00
+Downloading typing_inspection-0.4.2-py3-none-any.whl (14 kB)
+Downloading wrapt-2.0.1-cp311-cp311-win_amd64.whl (60 kB)
+   ---------------------------------------- 60.4/60.4 kB ? eta 0:00:00
+Installing collected packages: wrapt, wasabi, typing-inspection, spacy-loggers, spacy-legacy, pydantic-core, murmurhash, cymem, cloudpathlib, catalogue, blis, annotated-types, typer-slim, srsly, smart-open, pydantic, preshed, confection, weasel, thinc, spacy
+Successfully installed annotated-types-0.7.0 blis-1.3.3 catalogue-2.0.10 cloudpathlib-0.23.0 confection-0.1.5 cymem-2.0.13 murmurhash-1.0.15 preshed-3.0.12 pydantic-2.12.5 pydantic-core-2.41.5 smart-open-7.5.0 spacy-3.8.11 spacy-legacy-3.0.12 spacy-loggers-1.0.5 srsly-2.5.2 thinc-8.3.10 typer-slim-0.21.0 typing-inspection-0.4.2 wasabi-1.1.3 weasel-0.4.3 wrapt-2.0.1

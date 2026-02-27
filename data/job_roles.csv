@@ -1,0 +1,11 @@
+job_role,required_skills
+Data Scientist,"python, machine learning, statistics, data analysis, sql, data visualization"
+Web Developer,"html, css, javascript, react, node.js, responsive design"
+Software Engineer,"java, python, data structures, algorithms, oop, databases"
+Data Analyst,"sql, excel, python, data visualization, statistics, tableau"
+DevOps Engineer,"aws, docker, kubernetes, ci/cd, linux, python"
+Machine Learning Engineer,"python, machine learning, deep learning, pytorch, tensorflow, mlops"
+Frontend Developer,"javascript, react, html, css, typescript, responsive design"
+Backend Developer,"python, node.js, databases, api development, rest, sql"
+Full Stack Developer,"javascript, react, node.js, databases, html, css"
+Data Engineer,"python, sql, etl, data warehousing, spark, hadoop"

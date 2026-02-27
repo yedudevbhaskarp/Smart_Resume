@@ -1,0 +1,155 @@
+{
+  "resume_analysis": {
+    "original_text": "\n    John Doe\n    Email: john.doe@email.com\n    Phone: (555) 123-4567\n    \n    SUMMARY\n    Experienced software developer with expertise in Python and web development.\n    \n    EXPERIENCE\n    Software Engineer | Tech Company | 2020-2023\n    - Developed web applications using Python and Django\n    - Worked on database design and optimization\n    - Collaborated with cross-functional teams\n    \n    EDUCATION\n    Bachelor of Engineering in Computer Science\n    University of Technology | 2016-2020\n    \n    SKILLS\n    Python, JavaScript, SQL, Django, React, Git\n    \n    PROJECTS\n    E-commerce Platform\n    - Built full-stack web application\n    - Implemented user authentication\n    - Integrated payment gateway\n    ",
+    "structured_data": {
+      "personal_info": {
+        "name": null,
+        "email": "john.doe@email.com",
+        "phone": "",
+        "linkedin": null,
+        "github": null,
+        "location": null
+      },
+      "summary": null,
+      "work_experience": [
+        {
+          "company": "Software Engineer | Tech Company | 2020-2023",
+          "position": "Software Engineer | Tech Company | 2020-2023",
+          "start_date": null,
+          "end_date": null,
+          "description": [
+            "- Developed web applications using Python and Django",
+            "- Worked on database design and optimization",
+            "- Collaborated with cross-functional teams"
+          ],
+          "achievements": []
+        },
+        {
+          "company": "Bachelor of Engineering in Computer Science",
+          "position": "Bachelor of Engineering in Computer Science",
+          "start_date": null,
+          "end_date": null,
+          "description": [
+            "University of Technology | 2016-2020",
+            "Python, JavaScript, SQL, Django, React, Git",
+            "E-commerce Platform",
+            "- Built full-stack web application",
+            "- Implemented user authentication",
+            "- Integrated payment gateway"
+          ],
+          "achievements": []
+        }
+      ],
+      "education": [
+        {
+          "institution": "Bachelor of Engineering in Computer Science",
+          "degree": "Degree",
+          "field": null,
+          "start_date": null,
+          "end_date": null,
+          "gpa": null
+        },
+        {
+          "institution": "University of Technology | 2016-2020",
+          "degree": "Degree",
+          "field": null,
+          "start_date": null,
+          "end_date": null,
+          "gpa": null
+        }
+      ],
+      "projects": [
+        {
+          "name": "- Developed web applications using Python and Django",
+          "description": "- Developed web applications using Python and Django",
+          "technologies": [],
+          "duration": null,
+          "achievements": []
+        },
+        {
+          "name": "PROJECTS",
+          "description": "PROJECTS",
+          "technologies": [],
+          "duration": null,
+          "achievements": []
+        },
+        {
+          "name": "- Built full-stack web application",
+          "description": "- Built full-stack web application",
+          "technologies": [],
+          "duration": null,
+          "achievements": []
+        },
+        {
+          "name": "- Implemented user authentication",
+          "description": "- Implemented user authentication",
+          "technologies": [],
+          "duration": null,
+          "achievements": []
+        }
+      ],
+      "skills": {
+        "technical": [
+          "python",
+          "java",
+          "javascript",
+          "react",
+          "sql"
+        ],
+        "soft": [],
+        "tools": [],
+        "languages": []
+      },
+      "certifications": [],
+      "languages": [],
+      "awards": []
+    },
+    "faults": [
+      {
+        "category": "content",
+        "severity": "medium",
+        "description": "Missing phone number",
+        "location": null,
+        "suggestion": "Add a phone number for contact",
+        "line_number": null
+      },
+      {
+        "category": "structure",
+        "severity": "medium",
+        "description": "Missing professional summary",
+        "location": null,
+        "suggestion": "Add a 2-3 sentence professional summary",
+        "line_number": null
+      }
+    ],
+    "scores": {
+      "ats_score": 75.0,
+      "keyword_score": 25,
+      "formatting_score": 100.0,
+      "overall_score": 66.66666666666667
+    },
+    "analysis_timestamp": "2026-02-26T21:40:57.870806"
+  },
+  "career_guidance": "Here's a comprehensive review of the candidate profile:\n\n**Recommended Career Roles:**\n* Backend Developer (Python, Java)\n* Full-Stack Developer (Python, JavaScript, React)\n* Web Developer (Python, Django, React)\n* Data Analyst/Scientist (SQL, Python)\n* DevOps Engineer (Python, Java, JavaScript)\n\n**Why Each Role Matches the Profile:**\n* Backend Developer: The candidate has experience with Python and Java, which are commonly used for backend development.\n* Full-Stack Developer: The candidate has a strong foundation in both frontend (React) and backend (Python, Java) technologies.\n* Web Developer: The candidate has experience with web development frameworks like Django and has built full-stack web applications.\n* Data Analyst/Scientist: The candidate has experience with SQL, which is a fundamental skill for data analysis, and Python, which is widely used in data science.\n* DevOps Engineer: The candidate has a diverse skill set that includes programming languages and frameworks, which is suitable for DevOps roles.\n\n**Missing or Weak Skills:**\n* Cloud computing platforms (AWS, Azure, Google Cloud)\n* Containerization (Docker, Kubernetes)\n* Testing frameworks (PyUnit, JUnit, Jest)\n* Agile development methodologies\n* Cybersecurity principles\n\n**Resume Improvements:**\n* Quantify achievements by including metrics (e.g., \"Improved application performance by 30%\")\n* Include relevant sections (e.g., \"Technical Skills\", \"Projects\", \"Certifications\")\n* Emphasize transferable skills (e.g., problem-solving, communication, teamwork)\n* Use action verbs (e.g., \"Developed\", \"Built\", \"Implemented\")\n* Tailor the resume to the target job description\n\n**ATS Optimization Tips:**\n* Use keywords from the job description in the resume and cover letter\n* Save the resume in a standard format (e.g., Word document, PDF)\n* Use a clear and concise writing style\n* Avoid graphics and images\n* Use relevant sections and headings\n\n**Certifications or Projects:**\n* Consider obtaining certifications like:\n\t+ AWS Certified Developer\n\t+ Google Cloud Certified - Professional Cloud Developer\n\t+ Certified Scrum Master (CSM)\n* Work on projects that demonstrate:\n\t+ Cloud computing skills (e.g., deploying a web application on AWS)\n\t+ Machine learning skills (e.g., building a predictive model using Python and scikit-learn)\n\t+ Cybersecurity skills (e.g., building a secure web application using OWASP principles)\n\t+ DevOps skills (e.g., automating deployment using Docker and Kubernetes)",
+  "extracted_data": {
+    "skills": [
+      "python",
+      "java",
+      "javascript",
+      "react",
+      "sql"
+    ],
+    "projects": [
+      "- Developed web applications using Python and Django",
+      "PROJECTS",
+      "- Built full-stack web application",
+      "- Implemented user authentication"
+    ],
+    "other": [],
+    "education": [
+      "Degree",
+      "Degree"
+    ],
+    "experience": "Experienced"
+  }
+}

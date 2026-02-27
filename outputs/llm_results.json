@@ -1,0 +1,43 @@
+{
+    "resume": "Adobe Scan Jan 6, 2026.pdf",
+    "llm_response": "Error: OpenAI API key not configured. Please set OPENAI_API_KEY environment variable."
+}{
+    "resume": "Adobe Scan Jan 6, 2026.pdf",
+    "llm_response": "Error: OpenAI API key not configured. Please set OPENAI_API_KEY environment variable."
+}{
+    "resume": "Adobe Scan Jan 6, 2026.pdf",
+    "llm_response": "Error: OpenAI API key not configured. Please set OPENAI_API_KEY environment variable."
+}{
+    "resume": "Adobe Scan Jan 6, 2026.pdf",
+    "llm_response": "Error: Error code: 429 - {'error': {'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, read the docs: https://platform.openai.com/docs/guides/error-codes/api-errors.', 'type': 'insufficient_quota', 'param': None, 'code': 'insufficient_quota'}}"
+}{
+    "resume": "Adobe Scan Jan 6, 2026.pdf",
+    "llm_response": "Error: HTTPConnectionPool(host='localhost', port=11434): Max retries exceeded with url: /api/generate (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x0000024F6FAA0AD0>: Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it'))"
+}{
+    "resume": "Adobe Scan Jan 6, 2026.pdf",
+    "llm_response": "Error: HTTPConnectionPool(host='localhost', port=11434): Max retries exceeded with url: /api/generate (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x00000188293B6750>: Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it'))"
+}{
+    "resume": "Adobe Scan Jan 6, 2026.pdf",
+    "llm_response": "LLM Error: {\"error\":\"https://api-inference.huggingface.co is no longer supported. Please use https://router.huggingface.co instead.\"}"
+}{
+    "resume": "Adobe Scan Jan 6, 2026.pdf",
+    "llm_response": "LLM Error: {\"error\":\"This authentication method does not have sufficient permissions to call Inference Providers on behalf of user ANAS92074\"}"
+}{
+    "resume": "Adobe Scan Jan 6, 2026.pdf",
+    "llm_response": "Recommended Career Roles:\n- Software Engineer (Entry Level)\n\nSkill Gaps Identified:\n\nResume Improvement Suggestions:\n- Add at least one technical project\n- Optimize resume keywords for ATS\n- Add relevant certifications\n- Keep resume within one page\n"
+}{
+    "resume": "Adobe Scan Jan 6, 2026.pdf",
+    "llm_response": "Error: Error code: 429 - {'error': {'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, read the docs: https://platform.openai.com/docs/guides/error-codes/api-errors.', 'type': 'insufficient_quota', 'param': None, 'code': 'insufficient_quota'}}"
+}{
+    "resume": "Adobe Scan Jan 6, 2026.pdf",
+    "llm_response": "\ufeffYou are a career guidance and resume review expert.\n\nCandidate Profile:\nSkills: ros2, sql, python\nProjects: autonomous vehicle\nOther Keywords: automation, technology, automation team, software, autonomous, engineering, backend, member, student, baja, team member, management, team, vehicle, 2025, experience\nEducation Level: []\nExperience Level: []\n\nTasks:\n1. Recommend suitable career roles\n2. Explain why each role matches the profile\n3. Identify missing or weak skills\n4. Suggest resume improvements\n5. Provide ATS optimization tips\n6. Recommend certifications or projects\n\nRespond in clear bullet points.\n"
+}{
+    "resume": "Adobe Scan Jan 6, 2026.pdf",
+    "llm_response": "1. Recommend suitable career roles 2. Explain why each role matches the profile 3. Identify missing or weak skills 4. Suggest resume improvements 5. Provide ATS optimization tips 6. Recommend certifications or projects"
+}{
+    "resume": "Adobe Scan Jan 6, 2026.pdf",
+    "llm_response": "CAREER ROLES:\n- Data Analyst: Strong programming and database skills\n- Robotics Engineer: Experience with ROS and autonomous systems\n- Software Developer: Programming skills and software background\n\nMISSING SKILLS:\n- Machine Learning: Enhances data analysis capabilities\n- C++: Essential for robotics development\n- Data Visualization: Important for data analysis roles\n\nRESUME IMPROVEMENTS:\n- Quantify achievements: Add metrics and numbers to projects\n- Technical summary: Add a skills section at the top\n- Project details: Expand on autonomous vehicle project specifics\n\nATS OPTIMIZATION:\n- Keywords: Include more industry-specific terms\n- Format: Use simple formatting without tables or images\n- File type: Save as .txt or simple .docx for ATS compatibility\n\nCERTIFICATIONS/PROJECTS:\n- Python Certification: Validates programming expertise\n- ROS Certification: Demonstrates robotics proficiency\n- Portfolio project: Build a complete automation system demo\n"
+}{
+    "resume": "Adobe Scan Jan 6, 2026.pdf",
+    "llm_response": "CAREER ROLES:\n- Data Analyst: Strong programming and database skills\n- Robotics Engineer: Experience with ROS and autonomous systems\n- Software Developer: Programming skills and software background\n\nMISSING SKILLS:\n- Machine Learning: Enhances data analysis capabilities\n- C++: Essential for robotics development\n- Data Visualization: Important for data analysis roles\n\nRESUME IMPROVEMENTS:\n- Quantify achievements: Add metrics and numbers to projects\n- Technical summary: Add a skills section at the top\n- Project details: Expand on autonomous vehicle project specifics\n\nATS OPTIMIZATION:\n- Keywords: Include more industry-specific terms\n- Format: Use simple formatting without tables or images\n- File type: Save as .txt or simple .docx for ATS compatibility\n\nCERTIFICATIONS/PROJECTS:\n- Python Certification: Validates programming expertise\n- ROS Certification: Demonstrates robotics proficiency\n- Portfolio project: Build a complete automation system demo\n"
+}
