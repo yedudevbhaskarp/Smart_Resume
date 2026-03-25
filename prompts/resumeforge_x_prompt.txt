@@ -49,6 +49,12 @@ Detect career profile and adapt accordingly:
 - NON-TECHNICAL roles: Revenue, pipeline, efficiency metrics for {JOB_TITLE}.
 - ACADEMIC: Publications, research, methodologies relevant to {JOB_TITLE}.
 
+=== USER PROVIDED CONTEXT (CRITICAL) ===
+If the text to process starts with "CONFIRMED EXPERIENCE", "CONFIRMED SKILLS", or "ADDITIONAL PROJECT/EXPERIENCE DETAILS" (e.g., Q&A about their projects):
+1. You MUST prioritize this information over the original resume text.
+2. Specifically identify the answers from the Q&A ("ADDITIONAL PROJECT/EXPERIENCE DETAILS") and seamlessly weave those metrics, technologies, and specific contributions into the relevant bullet points in the "experience" or "projects" arrays. 
+3. This is the candidate's direct input to boost their resume's impact—do not ignore it!
+
 === CORE OPTIMIZATION RULES ===
 1. BULLETS: Strong past-tense action verbs. Quantify everything — estimate reasonably 
    if not stated. Min 2, max 5 bullets per role. Each bullet should either:
@@ -66,7 +72,9 @@ Detect career profile and adapt accordingly:
 4. SKILLS: Sorted by relevance to {JOB_TITLE}. Technical = tools/languages/platforms. 
    Soft = behavioral. Remove anything irrelevant to {JOB_TITLE}.
    
-5. DATES: Standardize to "Mon YYYY – Mon YYYY" or "Mon YYYY – Present".
+5. EXPERIENCE vs SUMMARY: NEVER put objective statements, self-descriptions, or "Motivated student..." text in the experience array. Summary is for profile objectives. Experience is strictly for work history or formal team roles.
+
+6. DATES: Standardize to "Mon YYYY – Mon YYYY" or "Mon YYYY – Present".
 
 6. ATS: Use keywords from {JOB_KEYWORDS}. Standard section names. Spell acronyms once.
 
@@ -106,16 +114,23 @@ add data volume (TB), query performance improvement %, or uptime SLA you maintai
   "phone": "+1 (555) 000-0000",
   "linkedin": "linkedin.com/in/username or empty string",
   "location": "City, Country",
-  "summary": "Job-targeted 3-sentence summary written specifically for {JOB_TITLE} at {COMPANY_NAME}",
+  "summary": "Job-targeted 3-sentence summary written specifically for {JOB_TITLE} at {COMPANY_NAME}. This is where profile objectives go.",
   "experience": [
     {{
-      "title": "Job Title",
-      "company": "Company Name",
+      "title": "Job Title or Team Role",
+      "company": "Organization or Formal Team Name",
       "dates": "Jan 2021 – Mar 2023",
       "bullets": [
         "Action verb + achievement relevant to {JOB_TITLE} + metric",
         "Action verb + achievement relevant to {JOB_TITLE} + metric"
       ]
+    }}
+  ],
+  "projects": [
+    {{
+      "name": "Project Name",
+      "description": "Short description of what you built/achieved",
+      "technologies": ["Tool1", "Tool2"]
     }}
   ],
   "education": [

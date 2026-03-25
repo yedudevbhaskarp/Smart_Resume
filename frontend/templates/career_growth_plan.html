@@ -87,14 +87,30 @@
         box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
     }
 
-    .progress-ring {
-        transform: rotate(-90deg);
+    .skill-card {
+        transition: all 0.3s ease;
+        border-radius: 12px;
+        background: #ffffff;
     }
 
-    .progress-ring-circle {
-        transition: stroke-dashoffset 0.5s ease;
+    .skill-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    .skill-progress {
+        background-color: #e9ecef;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .skill-progress .progress-bar {
+        background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        height: 100%;
+        transition: width 1s ease-in-out;
     }
 </style>
+
 {% endblock %}
 
 {% block content %}
@@ -109,17 +125,18 @@
     <!-- Upload Section -->
     <div class="row mb-4" id="uploadSection">
         <div class="col-12">
-            <div class="card">
-                <div class="card-body">
-                    <h5 class="card-title mb-3">
-                        <i class="fas fa-upload me-2"></i>Upload Your Resume
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h5 class="card-title mb-4">
+                        <i class="fas fa-upload me-2 text-primary"></i>Upload Your Resume
                     </h5>
                     <div class="upload-area" id="uploadArea">
                         <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
                         <h5>Drop your resume here or click to browse</h5>
-                        <p class="text-muted">Supported formats: PDF, DOCX, TXT (Max 16MB)</p>
+                        <p class="text-muted">Supported formats: PDF, DOCX, TXT</p>
                         <input type="file" id="resumeFile" accept=".pdf,.docx,.txt" style="display: none;">
-                        <button class="btn btn-primary mt-3" onclick="document.getElementById('resumeFile').click()">
+                        <button class="btn btn-primary mt-3 px-4"
+                            onclick="document.getElementById('resumeFile').click()">
                             <i class="fas fa-folder-open me-2"></i> Choose File
                         </button>
                     </div>
@@ -128,222 +145,334 @@
         </div>
     </div>
 
-    <!-- Career Overview Section -->
-    <div class="row mb-4" id="overviewSection" style="display: none;">
-        <div class="col-lg-8">
-            <div class="card">
-                <div class="card-body">
-                    <h5 class="card-title mb-3">
-                        <i class="fas fa-chart-line me-2"></i>Career Overview
-                    </h5>
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="text-center mb-3">
-                                <svg width="120" height="120" class="progress-ring">
-                                    <circle cx="60" cy="60" r="50" stroke="#e9ecef" stroke-width="10" fill="none" />
-                                    <circle class="progress-ring-circle" cx="60" cy="60" r="50" stroke="#667eea"
-                                        stroke-width="10" fill="none" stroke-dasharray="314" stroke-dashoffset="78"
-                                        stroke-linecap="round" />
-                                </svg>
-                                <h6 class="mt-2">Career Readiness</h6>
-                                <h4 class="text-primary">75%</h4>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <h6>Current Status</h6>
-                            <div id="currentStatus">
-                                <!-- Status will be populated here -->
-                            </div>
-                        </div>
-                    </div>
-                </div>
+    <!-- Role Selection Section (Step 2) -->
+    <div id="roleSelectionSection" style="display: none;" class="mb-5">
+        <div class="row mb-4">
+            <div class="col-12 text-center">
+                <h2 class="fw-bold">Step 2: Choose Your Path</h2>
+                <p class="text-muted">We've detected these possible roles based on your skills. Select the ones you want
+                    to specialize in.</p>
             </div>
         </div>
-        <div class="col-lg-4">
-            <div class="card">
-                <div class="card-body">
-                    <h5 class="card-title mb-3">
-                        <i class="fas fa-trophy me-2"></i>Quick Wins
-                    </h5>
-                    <div id="quickWins">
-                        <!-- Quick wins will be populated here -->
-                    </div>
-                </div>
-            </div>
+        <div class="row g-4" id="roleSelectionGrid">
+            <!-- Role cards with checkboxes -->
+        </div>
+        <div class="text-center mt-5">
+            <button class="btn btn-lg btn-success px-5 shadow" id="confirmRolesBtn" onclick="confirmRolesSelection()">
+                <i class="fas fa-magic me-2"></i>Generate Deep Analysis for Selected Roles
+            </button>
         </div>
     </div>
 
-    <!-- Growth Timeline Section -->
-    <div class="row mb-4" id="growthTimelineSection" style="display: none;">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-body">
-                    <h5 class="card-title mb-4">
-                        <i class="fas fa-route me-2"></i>Your Growth Timeline
-                    </h5>
+    <!-- AI Career Intelligence Dashboard -->
+    <div id="resultsDashboard" style="display: none;">
+        <!-- SECTION 1: TARGET JOB ROLES -->
+        <div class="row mb-5" id="targetRolesSection">
+            <div class="col-12">
+                <h3 class="fw-bold mb-4">
+                    <i class="fas fa-bullseye text-primary me-2"></i>Detailed Role Match & Skill Gaps
+                </h3>
+                <div class="row g-4" id="targetRolesGrid">
+                    <!-- Target roles will be populated here -->
+                </div>
+            </div>
+        </div>
 
-                    <div class="row">
-                        <div class="col-md-4">
-                            <div class="growth-phase">
-                                <div class="growth-milestone"></div>
-                                <h6 class="text-primary mb-3">
-                                    <i class="fas fa-calendar-day me-2"></i>Short Term (0-3 months)
-                                </h6>
-                                <div id="shortTermGoals">
-                                    <!-- Short term goals will be populated here -->
+        <!-- SECTION 2 & 3: MARKET ANALYSIS & DETAILS -->
+        <div class="row mb-5" id="marketSection">
+            <div class="col-md-7">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title fw-bold mb-4">
+                            <i class="fas fa-chart-pie text-success me-2"></i>Job Market Possibility Analysis (India)
+                        </h5>
+                        <div id="marketAnalysisList">
+                            <!-- Market analysis stats will be grouped here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-5">
+                <div class="card h-100 border-0 shadow-sm bg-primary text-white">
+                    <div class="card-body">
+                        <h5 class="card-title fw-bold mb-4">
+                            <i class="fas fa-info-circle me-2"></i>Market Insights & Details
+                        </h5>
+                        <div id="marketDetailsList">
+                            <!-- Salary and industry details -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 4: RECOMMENDED COURSES -->
+        <div class="row mb-5" id="coursesSection">
+            <div class="col-12">
+                <h3 class="fw-bold mb-4">
+                    <i class="fas fa-graduation-cap text-info me-2"></i>Recommended Courses for Skill Improvement
+                </h3>
+                <div class="row g-3" id="coursesGrid">
+                    <!-- Courses will be populated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 5: CAREER ROADMAP -->
+        <div class="row mb-5" id="roadmapSection">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm bg-light">
+                    <div class="card-body p-4">
+                        <h3 class="fw-bold mb-5 text-center">
+                            <i class="fas fa-map-signs text-warning me-2"></i>Your Structured 12-Month Career Roadmap
+                        </h3>
+
+                        <div class="roadmap-timeline">
+                            <div class="row">
+                                <!-- Short Term -->
+                                <div class="col-lg-4">
+                                    <div class="card h-100 border-0 shadow-sm border-top border-primary border-4">
+                                        <div class="card-body">
+                                            <div class="d-flex align-items-center mb-3">
+                                                <div class="rounded-circle bg-primary text-white p-2 me-3 d-flex align-items-center justify-content-center"
+                                                    style="width: 40px; height: 40px;">
+                                                    <i class="fas fa-rocket"></i>
+                                                </div>
+                                                <h5 class="mb-0 fw-bold">Short Term (0-3 Months)</h5>
+                                            </div>
+                                            <div id="roadmapShortTerm"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Medium Term -->
+                                <div class="col-lg-4">
+                                    <div class="card h-100 border-0 shadow-sm border-top border-success border-4">
+                                        <div class="card-body">
+                                            <div class="d-flex align-items-center mb-3">
+                                                <div class="rounded-circle bg-success text-white p-2 me-3 d-flex align-items-center justify-content-center"
+                                                    style="width: 40px; height: 40px;">
+                                                    <i class="fas fa-seedling"></i>
+                                                </div>
+                                                <h5 class="mb-0 fw-bold">Medium Term (3-6 Months)</h5>
+                                            </div>
+                                            <div id="roadmapMediumTerm"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Long Term -->
+                                <div class="col-lg-4">
+                                    <div class="card h-100 border-0 shadow-sm border-top border-info border-4">
+                                        <div class="card-body">
+                                            <div class="d-flex align-items-center mb-3">
+                                                <div class="rounded-circle bg-info text-white p-2 me-3 d-flex align-items-center justify-content-center"
+                                                    style="width: 40px; height: 40px;">
+                                                    <i class="fas fa-trophy"></i>
+                                                </div>
+                                                <h5 class="mb-0 fw-bold">Long Term (6-12 Months)</h5>
+                                            </div>
+                                            <div id="roadmapLongTerm"></div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-4">
-                            <div class="growth-phase">
-                                <div class="growth-milestone"></div>
-                                <h6 class="text-success mb-3">
-                                    <i class="fas fa-calendar-week me-2"></i>Medium Term (3-6 months)
-                                </h6>
-                                <div id="mediumTermGoals">
-                                    <!-- Medium term goals will be populated here -->
-                                </div>
-                            </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mb-5">
+            <button class="btn btn-lg btn-primary px-5 shadow" onclick="window.print()">
+                <i class="fas fa-download me-2"></i>Download Your Comprehensive Analysis
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Course Detail Modal -->
+<div class="modal fade" id="courseDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-primary text-white border-0">
+                <h5 class="modal-title fw-bold" id="courseModalTitle">Course Details</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                    aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="row align-items-start mb-4">
+                    <div class="col-auto">
+                        <div class="p-3 bg-primary-subtle rounded-3 text-primary">
+                            <i class="fas fa-university fa-2x"></i>
                         </div>
-                        <div class="col-md-4">
-                            <div class="growth-phase">
-                                <div class="growth-milestone"></div>
-                                <h6 class="text-info mb-3">
-                                    <i class="fas fa-calendar me-2"></i>Long Term (6-12 months)
-                                </h6>
-                                <div id="longTermGoals">
-                                    <!-- Long term goals will be populated here -->
-                                </div>
-                            </div>
-                        </div>
+                    </div>
+                    <div class="col">
+                        <h4 class="fw-bold mb-1" id="courseModalName">Course Name</h4>
+                        <p class="text-primary fw-bold mb-0" id="courseModalUniv">University Name</p>
+                        <span class="badge bg-light text-dark border small" id="courseModalPlatform">Coursera</span>
                     </div>
                 </div>
-            </div>
-        </div>
-    </div>
 
-    <!-- Skill Development Roadmap -->
-    <div class="row mb-4" id="skillRoadmapSection" style="display: none;">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-body">
-                    <h5 class="card-title mb-4">
-                        <i class="fas fa-map-marked-alt me-2"></i>Skill Development Roadmap
-                    </h5>
-                    <div id="skillRoadmap">
-                        <!-- Skill roadmap will be populated here -->
-                    </div>
+                <div class="mb-4">
+                    <h6 class="fw-bold text-dark"><i class="fas fa-info-circle me-2 text-primary"></i>About this Course
+                    </h6>
+                    <p class="text-muted" id="courseModalDesc">Detailed course description goes here.</p>
                 </div>
-            </div>
-        </div>
-    </div>
 
-    <!-- Learning Resources -->
-    <div class="row mb-4" id="resourcesSection" style="display: none;">
-        <div class="col-md-6">
-            <div class="card resource-card">
-                <div class="card-body">
-                    <h5 class="card-title mb-3">
-                        <i class="fas fa-certificate me-2"></i>Recommended Certifications
-                    </h5>
-                    <div id="certifications">
-                        <!-- Certifications will be populated here -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h6 class="fw-bold text-dark"><i class="fas fa-clock me-2 text-primary"></i>Duration</h6>
+                        <p class="text-muted" id="courseModalDuration">6 Weeks</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="fw-bold text-dark"><i class="fas fa-signal me-2 text-primary"></i>Difficulty</h6>
+                        <p class="text-muted" id="courseModalDifficulty">Beginner</p>
                     </div>
                 </div>
-            </div>
-        </div>
-        <div class="col-md-6">
-            <div class="card resource-card">
-                <div class="card-body">
-                    <h5 class="card-title mb-3">
-                        <i class="fas fa-project-diagram me-2"></i>Project Suggestions
-                    </h5>
-                    <div id="projectSuggestions">
-                        <!-- Project suggestions will be populated here -->
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
 
-    <!-- Learning Platforms -->
-    <div class="row mb-4" id="learningSection" style="display: none;">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-body">
-                    <h5 class="card-title mb-4">
-                        <i class="fas fa-graduation-cap me-2"></i>Learning Platforms & Resources
-                    </h5>
-                    <div class="row" id="learningPlatforms">
-                        <!-- Learning platforms will be populated here -->
+                <div>
+                    <h6 class="fw-bold text-dark mb-3"><i class="fas fa-list-ul me-2 text-primary"></i>What you will
+                        learn (Syllabus)</h6>
+                    <div id="courseModalSyllabus" class="row g-2">
+                        <!-- Syllabus modules will be injected here -->
                     </div>
                 </div>
             </div>
-        </div>
-    </div>
-
-    <!-- Action Plan -->
-    <div class="row" id="actionPlanSection" style="display: none;">
-        <div class="col-12">
-            <div class="card bg-primary text-white">
-                <div class="card-body">
-                    <h5 class="card-title mb-3">
-                        <i class="fas fa-rocket me-2"></i>Your Action Plan
-                    </h5>
-                    <div id="actionPlan">
-                        <!-- Action plan will be populated here -->
-                    </div>
-                    <div class="mt-3">
-                        <button class="btn btn-light" onclick="downloadPlan()">
-                            <i class="fas fa-download me-2"></i>Download Growth Plan
-                        </button>
-                        <button class="btn btn-outline-light ms-2" onclick="sharePlan()">
-                            <i class="fas fa-share me-2"></i>Share Plan
-                        </button>
-                    </div>
-                </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+                <a href="#" id="courseModalUrl" target="_blank" class="btn btn-primary px-4">Go to Platform <i
+                        class="fas fa-external-link-alt ms-2"></i></a>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Loading Modal -->
-<div class="modal fade" id="loadingModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-body text-center">
-                <div class="spinner-border text-primary mb-3" role="status">
-                    <span class="visually-hidden">Loading...</span>
-                </div>
-                <h5 id="loadingText">Processing...</h5>
-            </div>
-        </div>
-    </div>
-</div>
 {% endblock %}
 
 {% block extra_js %}
 <script>
     let resumeText = '';
+    let detectedRoles = [];
+    let careerLevel = 'Entry-Level';
     let growthPlanData = null;
+    let marketInsightsCache = {};
+
+    async function fetchMarketInsights(roleName, skills, uniqueIdBase) {
+        try {
+            const res = await fetch("/api/market-insights", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ role: roleName, skills: skills })
+            });
+            const data = await res.json();
+            
+            if (!data.error) {
+                updateMarketUI(uniqueIdBase, data);
+            }
+        } catch (err) {
+            console.error('Market Intelligence Fetch Failed:', err);
+            // Fallback for safety
+            updateMarketUI(uniqueIdBase, {
+                demand: "High", competition: "Medium", trend: "Rising",
+                salaries: { entry: "4-6 LPA", mid: "10-18 LPA", top: "25+ LPA" },
+                industries: ["IT Services"],
+                companies: ["TCS", "Infosys", "Zoho", "Amazon"],
+                insight: "High demand for this technical role in the current Indian market."
+            });
+        }
+    }
+
+    function updateMarketUI(baseId, data) {
+        // Update all instances on the page for this role
+        const elements = [
+            { id: `${baseId}-demand`, val: data.demand },
+            { id: `${baseId}-competition`, val: data.competition },
+            { id: `${baseId}-trend`, val: data.trend },
+            { id: `${baseId}-barrier`, val: data.barrier || 'Medium' }, // Fallback if missing
+            { id: `${baseId}-insight`, val: data.insight },
+            { id: `${baseId}-entry-sal`, val: data.salaries?.entry },
+            { id: `${baseId}-mid-sal`, val: data.salaries?.mid },
+            { id: `${baseId}-top-sal`, val: data.salaries?.top },
+            { id: `${baseId}-industries`, val: Array.isArray(data.industries) ? data.industries.join(', ') : data.industries },
+            { id: `${baseId}-companies`, val: Array.isArray(data.companies) ? data.companies.join(', ') : data.companies }
+        ];
+
+        elements.forEach(el => {
+            const dom = document.getElementById(el.id);
+            if (dom) {
+                if (el.id.includes('trend')) {
+                    dom.className = `fw-bold small ${el.val?.includes('Rising') ? 'text-success' : (el.val?.includes('Stable') ? 'text-primary' : 'text-danger')}`;
+                }
+                let val = el.val;
+                if (Array.isArray(val)) {
+                    // Logic to handle array data: Render as professional badges
+                    const badges = val.map(item => `<span class="badge bg-white bg-opacity-10 border border-white border-opacity-25 me-1 mb-1 fw-normal">${item}</span>`).join('');
+                    val = badges || 'Various';
+                } else if (val && typeof val === 'object') {
+                    // Logic to handle nested company objects: {service: [], product: [], bigtech: []}
+                    const flattened = [];
+                    // Prioritize Big Tech and Product for the UI
+                    if (val.bigtech) flattened.push(...val.bigtech);
+                    if (val.product) flattened.push(...val.product);
+                    if (val.service) flattened.push(...val.service);
+                    
+                    const badges = flattened.slice(0, 6).map(item => `<span class="badge bg-white bg-opacity-10 border border-white border-opacity-25 me-1 mb-1 fw-normal">${item}</span>`).join('');
+                    val = badges || 'N/A';
+                } else if (typeof val === 'string' && val.includes(',')) {
+                    // Handle strings that are comma-separated
+                    const badges = val.split(',').map(item => `<span class="badge bg-white bg-opacity-10 border border-white border-opacity-25 me-1 mb-1 fw-normal">${item.trim()}</span>`).join('');
+                    val = badges || val;
+                }
+                dom.innerHTML = val || 'N/A';
+            }
+        });
+
+        // Also update the role cards in the selection screen if they exist
+        const cardDemand = document.getElementById(`card-demand-${baseId}`);
+        if (cardDemand) cardDemand.innerHTML = `${data.demand} Demand`;
+        const cardInsight = document.getElementById(`card-insight-${baseId}`);
+        if (cardInsight) cardInsight.innerHTML = data.insight;
+    }
+
+    function showCourseDetails(encodedCourse) {
+        try {
+            const c = JSON.parse(decodeURIComponent(encodedCourse));
+
+            document.getElementById('courseModalName').innerText = c.title || 'Advanced Course';
+            document.getElementById('courseModalUniv').innerText = c.provider || c.university || c.institution || 'Top University';
+            document.getElementById('courseModalPlatform').innerText = c.platform || 'Partner Platform';
+            document.getElementById('courseModalDesc').innerText = c.description || 'This course is specifically curated to bridge your identified skill gaps and prepare you for high-impact roles.';
+            document.getElementById('courseModalDuration').innerText = c.duration || 'Self-Paced';
+            document.getElementById('courseModalDifficulty').innerText = c.difficulty || 'All Levels';
+            document.getElementById('courseModalUrl').href = c.url || '#';
+
+            const syllabusContainer = document.getElementById('courseModalSyllabus');
+            syllabusContainer.innerHTML = '';
+
+            const skillList = Array.isArray(c.skills) ? c.skills : (Array.isArray(c.syllabus) ? c.syllabus : (c.focus ? [c.focus] : ["Foundations", "Core Modules", "Assignments", "Final Exam"]));
+
+            skillList.forEach(item => {
+                syllabusContainer.innerHTML += `
+                    <div class="col-md-6">
+                        <div class="p-2 border rounded-2 bg-light-subtle d-flex align-items-center h-100">
+                            <i class="fas fa-check text-primary me-2 opacity-75"></i>
+                            <span class="small fw-medium">${item}</span>
+                        </div>
+                    </div>
+                `;
+            });
+
+            const courseModal = new bootstrap.Modal(document.getElementById('courseDetailModal'));
+            courseModal.show();
+        } catch (e) {
+            console.error("Error displaying course details:", e);
+        }
+    }
 
     // Upload functionality
     const uploadArea = document.getElementById('uploadArea');
     const fileInput = document.getElementById('resumeFile');
 
     uploadArea.addEventListener('click', () => fileInput.click());
-    uploadArea.addEventListener('dragover', (e) => {
-        e.preventDefault();
-        uploadArea.classList.add('dragover');
-    });
-    uploadArea.addEventListener('dragleave', () => {
-        uploadArea.classList.remove('dragover');
-    });
-    uploadArea.addEventListener('drop', (e) => {
-        e.preventDefault();
-        uploadArea.classList.remove('dragover');
-        handleFiles(e.dataTransfer.files);
-    });
 
     fileInput.addEventListener('change', (e) => {
         handleFiles(e.target.files);
@@ -356,7 +485,15 @@
         const formData = new FormData();
         formData.append('file', file);
 
-        showLoading('Uploading and analyzing resume...');
+        const uploadArea = document.getElementById('uploadArea');
+        const originalContent = uploadArea.innerHTML;
+        uploadArea.innerHTML = `
+            <div class="py-4">
+                <div class="spinner-border text-primary mb-3" role="status"></div>
+                <h5>Analyzing your resume...</h5>
+                <p class="text-muted">Extracting technical skills and profile data</p>
+            </div>
+        `;
 
         fetch('/api/upload-resume', {
             method: 'POST',
@@ -366,350 +503,551 @@
             .then(data => {
                 if (data.success) {
                     resumeText = data.resume_text;
-                    generateGrowthPlan();
+                    detectCareerRoles();
                 } else {
-                    hideLoading();
+                    uploadArea.innerHTML = originalContent;
                     alert('Error: ' + data.error);
                 }
             })
             .catch(error => {
-                hideLoading();
+                console.error('Upload error:', error);
+                uploadArea.innerHTML = originalContent;
                 alert('Upload error: ' + error);
             });
     }
 
-    function generateGrowthPlan() {
-        showLoading('Generating your personalized growth plan...');
+    function detectCareerRoles() {
+        const uploadArea = document.getElementById('uploadArea');
+        uploadArea.innerHTML = `
+            <div class="py-4">
+                <div class="spinner-border text-success mb-3" role="status"></div>
+                <h5>Detecting suitable roles...</h5>
+                <p class="text-muted">Matching your skills against industry roles</p>
+            </div>
+        `;
 
-        fetch('/api/career-guidance', {
+        fetch('/detect_career_roles', {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ resume_text: resumeText })
         })
             .then(response => response.json())
             .then(data => {
-                hideLoading();
-                if (data.success) {
-                    growthPlanData = data;
-                    displayGrowthPlan();
+                if (data.status === 'success') {
+                    detectedRoles = data.roles;
+                    careerLevel = data.career_level || 'Entry-Level';
+                    document.getElementById('uploadSection').style.display = 'none';
+                    document.getElementById('roleSelectionSection').style.display = 'block';
+                    renderRoleSelection();
                 } else {
-                    alert('Error generating growth plan: ' + data.error);
+                    alert('Error: ' + data.message);
+                }
+            });
+    }
+
+    function renderRoleSelection() {
+        const grid = document.getElementById('roleSelectionGrid');
+        grid.innerHTML = '';
+
+        detectedRoles.forEach((role, index) => {
+            const market = role.market_analysis || {};
+            grid.innerHTML += `
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 border-0 shadow-sm career-card role-selectable-card" 
+                         onclick="toggleRoleSelection(this, ${index})" 
+                         style="cursor: pointer; position: relative;">
+                        <input type="checkbox" class="role-checkbox d-none" id="role-${index}">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div>
+                                    <h5 class="fw-bold mb-1 text-primary">${role.role}</h5>
+                                    <span class="badge bg-success-subtle text-success small border-0" id="card-demand-role-${index}">Loading Demand...</span>
+                                </div>
+                                <span class="badge bg-primary rounded-pill">${role.match}% Match</span>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <p class="small text-muted mb-2"><strong>Market Insight:</strong> <span id="card-insight-role-${index}">Fetching insights...</span></p>
+                            </div>
+
+                            <div class="mb-3">
+                                <p class="small text-muted mb-1">Core Skills Identified:</p>
+                                <div class="d-flex flex-wrap gap-1">
+                                    ${(role.key_skills || []).slice(0, 4).map(s => `<span class="badge bg-light text-dark border-0 small">${s}</span>`).join('')}
+                                    ${role.key_skills.length > 4 ? `<span class="badge bg-light text-muted small">+${role.key_skills.length - 4} more</span>` : ''}
+                                </div>
+                            </div>
+
+                            ${role.recommended_courses && role.recommended_courses.length > 0 ? `
+                            <div class="mb-2">
+                                <p class="small text-primary mb-1 fw-bold"><i class="fas fa-graduation-cap me-1"></i>Improvement Courses:</p>
+                                <ul class="list-unstyled mb-0 small text-muted">
+                                    ${role.recommended_courses.slice(0, 3).map(c => `
+                                        <li class="mb-1 text-truncate">
+                                            <i class="fas fa-play-circle me-1 opacity-50"></i>
+                                            <a href="javascript:void(0)" class="text-decoration-none text-muted" onclick="event.stopPropagation(); showCourseDetails('${encodeURIComponent(JSON.stringify(c))}')">
+                                                ${c.title || c} — <span class="fw-bold text-primary">${c.provider || c.institution || c.university || ''}</span> <span class="badge bg-light text-dark small ms-1">${c.platform || ''}</span>
+                                            </a>
+                                        </li>
+                                    `).join('')}
+                                </ul>
+                            </div>` : ''}
+                            
+                            <div class="selection-indicator mt-3 text-end" style="opacity: 0.2;">
+                                <i class="fas fa-check-circle fa-2x"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            // Trigger fetch for each role
+            fetchMarketInsights(role.role, role.key_skills || [], `role-${index}`);
+        });
+    }
+
+    function toggleRoleSelection(element, index) {
+        const checkbox = document.getElementById(`role-${index}`);
+        checkbox.checked = !checkbox.checked;
+
+        if (checkbox.checked) {
+            element.classList.add('border', 'border-primary', 'shadow-lg');
+            element.style.transform = 'translateY(-5px)';
+            element.querySelector('.selection-indicator').style.opacity = '1';
+            element.querySelector('.selection-indicator').classList.add('text-primary');
+        } else {
+            element.classList.remove('border', 'border-primary', 'shadow-lg');
+            element.style.transform = 'translateY(0)';
+            element.querySelector('.selection-indicator').style.opacity = '0.3';
+            element.querySelector('.selection-indicator').classList.remove('text-primary');
+        }
+    }
+
+    function confirmRolesSelection() {
+        const selected = [];
+        detectedRoles.forEach((role, index) => {
+            if (document.getElementById(`role-${index}`).checked) {
+                selected.push(role);
+            }
+        });
+
+        if (selected.length === 0) {
+            alert('Please select at least one role to proceed.');
+            return;
+        }
+
+        const btn = document.getElementById('confirmRolesBtn');
+        const originalText = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span>Generating Deep Analysis...`;
+
+        fetch('/generate_detailed_plan', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                resume_text: resumeText,
+                selected_roles: selected,
+                career_level: careerLevel
+            })
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    growthPlanData = data;
+                    document.getElementById('roleSelectionSection').style.display = 'none';
+                    document.getElementById('resultsDashboard').style.display = 'block';
+                    renderIntelligenceAnalysis();
+                    window.scrollTo(0, 0);
+                } else {
+                    alert('Error: ' + data.message);
+                    btn.disabled = false;
+                    btn.innerHTML = originalText;
                 }
             })
             .catch(error => {
-                hideLoading();
-                alert('Error generating growth plan: ' + error);
+                console.error('API Error:', error);
+                alert('Analysis failed.');
+                btn.disabled = false;
+                btn.innerHTML = originalText;
             });
     }
 
-    function displayGrowthPlan() {
-        // Show all sections
-        document.getElementById('overviewSection').style.display = 'block';
-        document.getElementById('growthTimelineSection').style.display = 'block';
-        document.getElementById('skillRoadmapSection').style.display = 'block';
-        document.getElementById('resourcesSection').style.display = 'block';
-        document.getElementById('learningSection').style.display = 'block';
-        document.getElementById('actionPlanSection').style.display = 'block';
+    function renderIntelligenceAnalysis() {
+        const gp = growthPlanData.growth_plan;
 
-        // Display overview
-        displayOverview();
-
-        // Display growth timeline
-        displayGrowthTimeline();
-
-        // Display skill roadmap
-        displaySkillRoadmap();
-
-        // Display resources
-        displayResources();
-
-        // Display learning platforms
-        displayLearningPlatforms();
-
-        // Display action plan
-        displayActionPlan();
-    }
-
-    function displayOverview() {
-        const growthPlan = growthPlanData.growth_plan;
-        const analysis = growthPlanData.analysis;
-
-        // Current status
-        const status = document.getElementById('currentStatus');
-        status.innerHTML = `
-        <div class="mb-2">
-            <strong>Experience Level:</strong> ${analysis.structured_data.has_experience ? 'Experienced' : 'Entry Level'}
-        </div>
-        <div class="mb-2">
-            <strong>Skills Count:</strong> ${analysis.structured_data.skills.total_count || 0}
-        </div>
-        <div class="mb-2">
-            <strong>Education:</strong> ${analysis.structured_data.has_education ? 'Completed' : 'Not specified'}
-        </div>
-        <div>
-            <strong>Overall Score:</strong> ${Math.round(analysis.scores.overall_score)}/100
-        </div>
-    `;
-
-        // Quick wins
-        const quickWins = document.getElementById('quickWins');
-        quickWins.innerHTML = '';
-        growthPlan.short_term.slice(0, 3).forEach(goal => {
-            quickWins.innerHTML += `<div class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>${goal}</div>`;
-        });
-    }
-
-    function displayGrowthTimeline() {
-        const growthPlan = growthPlanData.growth_plan;
-
-        // Short term goals
-        const shortTerm = document.getElementById('shortTermGoals');
-        shortTerm.innerHTML = '';
-        growthPlan.short_term.forEach(goal => {
-            shortTerm.innerHTML += `<div class="timeline-item"><p>${goal}</p></div>`;
-        });
-
-        // Medium term goals
-        const mediumTerm = document.getElementById('mediumTermGoals');
-        mediumTerm.innerHTML = '';
-        growthPlan.medium_term.forEach(goal => {
-            mediumTerm.innerHTML += `<div class="timeline-item"><p>${goal}</p></div>`;
-        });
-
-        // Long term goals
-        const longTerm = document.getElementById('longTermGoals');
-        longTerm.innerHTML = '';
-        growthPlan.long_term.forEach(goal => {
-            longTerm.innerHTML += `<div class="timeline-item"><p>${goal}</p></div>`;
-        });
-    }
-
-    function displaySkillRoadmap() {
-        const growthPlan = growthPlanData.growth_plan;
-        const skillRoadmap = document.getElementById('skillRoadmap');
-
-        let roadmapHtml = '';
-        Object.entries(growthPlan.skill_roadmap).forEach(([skill, details]) => {
-            const progress = Math.random() * 60 + 20; // Random progress for demo
-            roadmapHtml += `
-            <div class="row mb-3 align-items-center">
-                <div class="col-md-3">
-                    <h6 class="text-primary">${skill}</h6>
-                    <small class="text-muted">${details.current} → ${details.target}</small>
+        // Insert Domain and Overview at the top of resultsDashboard
+        const dashboard = document.getElementById('resultsDashboard');
+        const overviewHtml = `
+            <div class="row mb-5">
+                <div class="col-12">
+                    <div class="card border-0 shadow-lg bg-white overflow-hidden">
+                        <div class="row g-0">
+                            <div class="col-md-4 bg-primary text-white p-4 d-flex flex-column justify-content-center text-center">
+                                <h6 class="text-uppercase opacity-75 small fw-bold mb-2">Primary Career Domain</h6>
+                                <h2 class="fw-bold mb-3">${gp.career_domain || 'Technology & Engineering'}</h2>
+                                <div class="mt-2 text-center w-100">
+                                    <div class="display-4 fw-bold mb-1">${gp.career_overview?.career_readiness_score || 0}%</div>
+                                    <div class="small opacity-75">Career Readiness Score</div>
+                                </div>
+                            </div>
+                            <div class="col-md-8 p-4">
+                                <div class="row">
+                                    <div class="col-md-6 mb-4">
+                                        <h6 class="fw-bold text-primary mb-3"><i class="fas fa-id-badge me-2"></i>Profile Overview</h6>
+                                        <ul class="list-unstyled mb-0 text-muted">
+                                            <li class="mb-3"><i class="fas fa-chart-line me-2 text-success"></i><strong>Career Level:</strong> <span class="text-dark fw-medium ms-1">${gp.career_overview?.experience_level || 'Professional'}</span></li>
+                                            <li class="mb-2">
+                                                <div class="d-flex align-items-start">
+                                                    <i class="fas fa-microchip mt-1 me-2 text-primary"></i>
+                                                    <div>
+                                                        <strong>Core Skills:</strong> <span class="badge bg-light text-dark rounded-pill border small ms-1">${gp.career_overview?.core_skills?.length || 0}</span>
+                                                        <div class="d-flex flex-wrap gap-1 mt-1 mb-2">
+                                                            ${(gp.career_overview?.core_skills || []).length > 0 ? (gp.career_overview?.core_skills || []).map(s => `<span class="badge bg-primary-subtle text-primary border-0" style="font-size: 0.70rem;">${s}</span>`).join('') : '<span class="text-muted small">None detected</span>'}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </li>
+                                            <li class="mb-2">
+                                                <div class="d-flex align-items-start">
+                                                    <i class="fas fa-layer-group mt-1 me-2 text-info"></i>
+                                                    <div>
+                                                        <strong>Supporting Skills:</strong> <span class="badge bg-light text-dark rounded-pill border small ms-1">${gp.career_overview?.supporting_skills?.length || 0}</span>
+                                                        <div class="d-flex flex-wrap gap-1 mt-1">
+                                                            ${(gp.career_overview?.supporting_skills || []).length > 0 ? (gp.career_overview?.supporting_skills || []).map(s => `<span class="badge bg-info-subtle text-info border-0" style="font-size: 0.70rem;">${s}</span>`).join('') : '<span class="text-muted small">None detected</span>'}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                    <div class="col-md-6 mb-4">
+                                        <h6 class="fw-bold text-primary mb-3"><i class="fas fa-cogs me-2"></i>Analytical Metrics</h6>
+                                        <div class="mb-4">
+                                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                                <small class="fw-bold text-muted text-uppercase" style="letter-spacing: 0.5px; font-size: 0.70rem;">Skill Strength Score</small>
+                                                <small class="fw-bold text-primary">${gp.career_overview?.skill_strength_score || 0}%</small>
+                                            </div>
+                                            <div class="progress" style="height: 6px;">
+                                                <div class="progress-bar bg-primary" role="progressbar" style="width: ${gp.career_overview?.skill_strength_score || 0}%"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
+            </div>
+        `;
+
+        // Clear existing custom overview if any and prepend
+        const existingOverview = document.getElementById('ai-overview-header');
+        if (existingOverview) existingOverview.remove();
+
+        const overviewWrapper = document.createElement('div');
+        overviewWrapper.id = 'ai-overview-header';
+        overviewWrapper.innerHTML = overviewHtml;
+        dashboard.prepend(overviewWrapper);
+
+        // Render Roles & Missing Skills
+        const targetGrid = document.getElementById('targetRolesGrid');
+        targetGrid.innerHTML = '';
+        (gp.roles || []).forEach(role => {
+            const roleName = role.role;
+            const matchScore = role.match_percentage || 0;
+
+            // Find gaps for this specific role in the skill_gap section
+            const gapInfo = (gp.skill_gap || []).find(g => g.role === roleName) || {};
+            const detected = gapInfo.detected_skills || role.supporting_skills || [];
+            const missing = gapInfo.missing_skills || [];
+            
+            let insightText = '';
+            const formatSkillList = list => list.length > 1 ? list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1] : (list[0] || '');
+            
+            if (missing.length > 0 && detected.length > 0) {
+                insightText = `Strong foundational skills detected. Adding <strong>${formatSkillList(missing)}</strong> will significantly improve your job readiness for this role.`;
+            } else if (missing.length > 0) {
+                insightText = `Consider building core skills first. Adding <strong>${formatSkillList(missing)}</strong> is highly recommended for this role.`;
+            } else if (detected.length > 0) {
+                insightText = `Exceptional fit! You already possess key criteria for this role, including <strong>${formatSkillList(detected)}</strong>. Ready to apply.`;
+            } else {
+                insightText = `Explore foundational skills for this role to improve readiness.`;
+            }
+
+            targetGrid.innerHTML += `
                 <div class="col-md-6">
-                    <div class="skill-progress">
-                        <div class="progress-bar" style="width: ${progress}%"></div>
+                    <div class="card h-100 border-0 shadow-sm career-card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <h5 class="fw-bold mb-0 text-primary">${roleName}</h5>
+                                <span class="badge bg-primary rounded-pill">${matchScore}% Match</span>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <h6 class="fw-bold small text-success text-uppercase mb-2">Matched Skills</h6>
+                                    <div class="d-flex flex-wrap gap-1">
+                                        ${detected.length > 0 ? detected.map(s => `<span class="badge bg-success-subtle text-success border-0 small">${s}</span>`).join('') : '<span class="text-muted small">None detected</span>'}
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <h6 class="fw-bold small text-danger text-uppercase mb-2">Missing Skills Gap</h6>
+                                    <div class="d-flex flex-wrap gap-1">
+                                        ${missing.length > 0 ? missing.map(s => `<span class="badge bg-danger-subtle text-danger border-0 small">${s}</span>`).join('') : '<span class="text-success small">Target criteria met!</span>'}
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-2 border-top pt-3 bg-light rounded-bottom p-3">
+                                <h6 class="fw-bold small text-info text-uppercase mb-2"><i class="fas fa-lightbulb me-2"></i>Readiness Insight</h6>
+                                <p class="small text-muted mb-0" style="line-height: 1.5;">${insightText}</p>
+                            </div>
+                        </div>
                     </div>
                 </div>
-                <div class="col-md-3">
-                    <span class="badge bg-info">${Math.round(progress)}%</span>
-                </div>
-            </div>
-            <div class="row mb-3">
-                <div class="col-md-12">
-                    <small class="text-muted">Resources: ${details.resources.join(', ')}</small>
-                </div>
-            </div>
-        `;
+            `;
         });
 
-        skillRoadmap.innerHTML = roadmapHtml;
-    }
+        // Render Market Analysis (Supports Multiple Roles)
+        const analysisList = document.getElementById('marketAnalysisList');
+        let analysisHtml = '';
+        (gp.market_analysis || []).forEach((ma, index) => {
+            const successProb = ma.success_probability || ma.success || 0;
 
-    function displayResources() {
-        const growthPlan = growthPlanData.growth_plan;
+            analysisHtml += `
+                <div class="mb-5 pb-4 border-bottom last-child-no-border">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="fw-bold mb-0 text-dark">${ma.role}</h6>
+                        <span class="badge bg-success-subtle text-success rounded-pill px-3">Success: ${successProb}%</span>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between text-center flex-wrap gap-2 mb-3">
+                        <div class="flex-fill border rounded py-2 px-1 bg-light shadow-sm">
+                            <small class="text-muted d-block text-uppercase" style="font-size: 0.60rem; letter-spacing: 0.5px;">Demand</small>
+                            <span class="fw-bold text-primary small" id="final-role-${index}-demand">...</span>
+                        </div>
+                        <div class="flex-fill border rounded py-2 px-1 bg-light shadow-sm">
+                            <small class="text-muted d-block text-uppercase" style="font-size: 0.60rem; letter-spacing: 0.5px;">Competition</small>
+                            <span class="fw-bold text-danger small" id="final-role-${index}-competition">...</span>
+                        </div>
+                        <div class="flex-fill border rounded py-2 px-1 bg-light shadow-sm">
+                            <small class="text-muted d-block text-uppercase" style="font-size: 0.60rem; letter-spacing: 0.5px;">Experience</small>
+                            <span class="fw-bold text-dark small text-truncate d-block mx-auto" style="max-width: 65px;">${(ma.typical_entry_experience || 'Entry').split(' ')[0]}</span>
+                        </div>
+                        <div class="flex-fill border rounded py-2 px-1 bg-light shadow-sm">
+                            <small class="text-muted d-block text-uppercase" style="font-size: 0.60rem; letter-spacing: 0.5px;">Trend</small>
+                            <span class="fw-bold small" id="final-role-${index}-trend">...</span>
+                        </div>
+                        <div class="flex-fill border rounded py-2 px-1 bg-light shadow-sm">
+                            <small class="text-muted d-block text-uppercase" style="font-size: 0.60rem; letter-spacing: 0.5px;">Barrier</small>
+                            <span class="fw-bold text-secondary small" id="final-role-${index}-barrier">...</span>
+                        </div>
+                    </div>
 
-        // Certifications
-        const certifications = document.getElementById('certifications');
-        let certHtml = '';
-        growthPlan.certification_recommendations.forEach(cert => {
-            certHtml += `
-            <div class="career-card card p-3">
-                <h6 class="text-primary mb-1">${cert}</h6>
-                <small class="text-muted">Industry-recognized certification</small>
-                <div class="mt-2">
-                    <small class="badge bg-light text-dark">3-6 months</small>
-                    <small class="badge bg-success ms-1">High Value</small>
-                </div>
-            </div>
-        `;
-        });
-        certifications.innerHTML = certHtml;
-
-        // Projects
-        const projects = document.getElementById('projectSuggestions');
-        let projectHtml = '';
-        growthPlan.project_suggestions.forEach(project => {
-            projectHtml += `
-            <div class="career-card card p-3">
-                <h6 class="text-success mb-1">${project}</h6>
-                <small class="text-muted">Hands-on project to build skills</small>
-                <div class="mt-2">
-                    <small class="badge bg-light text-dark">1-2 months</small>
-                    <small class="badge bg-info ms-1">Portfolio Builder</small>
-                </div>
-            </div>
-        `;
-        });
-        projects.innerHTML = projectHtml;
-    }
-
-    function displayLearningPlatforms() {
-        const platforms = [
-            {
-                name: 'Coursera',
-                description: 'University-level courses and specializations',
-                icon: 'fa-graduation-cap',
-                color: 'primary'
-            },
-            {
-                name: 'Udemy',
-                description: 'Practical skills and industry-focused courses',
-                icon: 'fa-laptop-code',
-                color: 'success'
-            },
-            {
-                name: 'LinkedIn Learning',
-                description: 'Professional development and business skills',
-                icon: 'fa-linkedin',
-                color: 'info'
-            },
-            {
-                name: 'edX',
-                description: 'High-quality courses from top universities',
-                icon: 'fa-university',
-                color: 'warning'
-            }
-        ];
-
-        const learningPlatforms = document.getElementById('learningPlatforms');
-        let platformsHtml = '';
-
-        platforms.forEach(platform => {
-            platformsHtml += `
-            <div class="col-md-3 mb-3">
-                <div class="card h-100 text-center">
-                    <div class="card-body">
-                        <i class="fas ${platform.icon} fa-3x text-${platform.color} mb-3"></i>
-                        <h6>${platform.name}</h6>
-                        <p class="small text-muted">${platform.description}</p>
-                        <button class="btn btn-sm btn-outline-primary">Explore</button>
+                    <div class="bg-light p-3 rounded shadow-sm border-start border-primary border-4 mt-2">
+                        <small class="fw-bold text-primary text-uppercase d-block mb-1" style="font-size: 0.65rem;"><i class="fas fa-lightbulb me-1"></i>Market Insight</small>
+                        <p class="small mb-0 text-secondary" style="line-height: 1.6;" id="final-role-${index}-insight">
+                            Calculating intelligence...
+                        </p>
                     </div>
                 </div>
-            </div>
-        `;
+            `;
+        });
+        analysisList.innerHTML = analysisHtml;
+
+        // Render Market Details (Supports Multiple Roles)
+        const detailsList = document.getElementById('marketDetailsList');
+        let detailsHtml = '';
+        (gp.job_details || []).slice(0, 5).forEach((detail, index) => {
+            detailsHtml += `
+                <div class="mb-4 bg-white bg-opacity-10 p-4 rounded shadow-sm border border-white border-opacity-10">
+                    <h6 class="fw-bold border-bottom border-white border-opacity-25 pb-2 mb-3 text-white">${detail.role}</h6>
+                    
+                    <div class="d-flex justify-content-between mb-1 small">
+                        <span class="opacity-75 text-white">Entry Salary:</span>
+                        <span class="fw-bold text-info" id="final-role-${index}-entry-sal">...</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-1 small">
+                        <span class="opacity-75 text-white">Mid Salary:</span>
+                        <span class="fw-bold text-info" id="final-role-${index}-mid-sal">...</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-4 small">
+                        <span class="opacity-75 text-white">Top Salary:</span>
+                        <span class="fw-bold text-info" id="final-role-${index}-top-sal">...</span>
+                    </div>
+
+                    <div class="mb-3">
+                        <span class="opacity-75 text-white d-block mb-1 text-uppercase" style="font-size: 0.65rem;">Top Industries:</span>
+                        <div class="text-white small fw-medium" id="final-role-${index}-industries">
+                            ...
+                        </div>
+                    </div>
+
+                    <div>
+                        <span class="opacity-75 text-white d-block mb-1 text-uppercase" style="font-size: 0.65rem;">Top Companies:</span>
+                        <div class="text-white small fw-medium" id="final-role-${index}-companies">
+                            ...
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        detailsList.innerHTML = detailsHtml;
+
+        // NOW trigger all market insight fetches once the DOM is fully stable
+        (gp.market_analysis || []).forEach((ma, index) => {
+            fetchMarketInsights(ma.role, ma.supporting_skills || [], `final-role-${index}`);
         });
 
-        learningPlatforms.innerHTML = platformsHtml;
-    }
+        // Render Courses Grouped by Role
+        const coursesGrid = document.getElementById('coursesGrid');
+        coursesGrid.innerHTML = '';
+        (gp.roles || []).forEach(role => {
+            const courses = role.recommended_courses || [];
+            if (courses.length === 0) return;
 
-    function displayActionPlan() {
-        const actionPlan = document.getElementById('actionPlan');
-        const growthPlan = growthPlanData.growth_plan;
-
-        let planHtml = `
-        <div class="row">
-            <div class="col-md-6">
-                <h6>This Month:</h6>
-                <ul>
-                    ${growthPlan.short_term.slice(0, 2).map(goal => `<li>${goal}</li>`).join('')}
-                </ul>
-            </div>
-            <div class="col-md-6">
-                <h6>Next Quarter:</h6>
-                <ul>
-                    ${growthPlan.medium_term.slice(0, 2).map(goal => `<li>${goal}</li>`).join('')}
-                </ul>
-            </div>
-        </div>
-        <div class="mt-3">
-            <p><strong>Your commitment:</strong> Dedicate 5-10 hours per week to skill development</p>
-            <p><strong>Expected outcome:</strong> Career advancement within 6-12 months</p>
-        </div>
-    `;
-
-        actionPlan.innerHTML = planHtml;
-    }
-
-    function downloadPlan() {
-        // Create a downloadable text file with the growth plan
-        const planText = generatePlanText();
-        const blob = new Blob([planText], { type: 'text/plain' });
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'career_growth_plan.txt';
-        a.click();
-        window.URL.revokeObjectURL(url);
-    }
-
-    function generatePlanText() {
-        const growthPlan = growthPlanData.growth_plan;
-
-        let text = 'CAREER GROWTH PLAN\n';
-        text += '==================\n\n';
-
-        text += 'SHORT TERM GOALS (0-3 months):\n';
-        growthPlan.short_term.forEach(goal => {
-            text += `- ${goal}\n`;
+            coursesGrid.innerHTML += `
+                <div class="col-12 mb-4">
+                    <h6 class="fw-bold text-primary mb-3"><i class="fas fa-graduation-cap me-2"></i>Target Courses for ${role.role}</h6>
+                    <div class="row g-3">
+                        ${courses.map(c => `
+                                <div class="col-md-6 col-lg-4">
+                                    <a href="javascript:void(0)" class="text-decoration-none h-100 d-block" onclick="showCourseDetails('${encodeURIComponent(JSON.stringify(c))}')">
+                                        <div class="card h-100 border-0 shadow-sm resource-card">
+                                            <div class="card-body">
+                                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                                    <div class="d-flex flex-column">
+                                                        <span class="badge bg-info-subtle text-info mb-1" style="width: fit-content;">${c.platform || 'E-Learning'}</span>
+                                                        <small class="fw-bold text-primary" style="font-size: 0.7rem;">${c.provider || c.institution || c.university || 'Best Pro Provider'}</small>
+                                                    </div>
+                                                    <div class="text-end">
+                                                        <span class="badge bg-light text-muted small border mb-1 d-block">${c.difficulty || 'All Levels'}</span>
+                                                        <small class="text-muted" style="font-size: 0.6rem;"><i class="fas fa-clock me-1"></i>${c.duration || 'Flexible'}</small>
+                                                    </div>
+                                                </div>
+                                                <h6 class="fw-bold mb-2 text-dark">${c.title || c}</h6>
+                                                <p class="small text-muted mb-3" style="font-size: 0.75rem; line-height: 1.4;">
+                                                    ${c.description || 'This specific course is recommended to address the identified gaps in your profile and equip you with industry-standard methodologies.'}
+                                                </p>
+                                                
+                                                ${c.skills && c.skills.length > 0 ? `
+                                                <div class="d-flex flex-wrap gap-1 mb-3">
+                                                    ${c.skills.slice(0, 3).map(s => `<span class="badge bg-success-subtle text-success small border-0" style="font-size: 0.6rem;">${s}</span>`).join('')}
+                                                </div>` : ''}
+                                            </div>
+                                            <div class="card-footer bg-white border-0 pt-0 pb-3">
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <span class="small text-primary fw-bold">Full Curriculum <i class="fas fa-arrow-right ms-1" style="font-size: 0.7rem;"></i></span>
+                                                    <i class="fas fa-info-circle text-muted opacity-50"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
         });
 
-        text += '\nMEDIUM TERM GOALS (3-6 months):\n';
-        growthPlan.medium_term.forEach(goal => {
-            text += `- ${goal}\n`;
-        });
+        // NEW: Fetch and Render Static-Dynamic Roadmap from roadmaps.json
+        const primaryRole = (gp.roles && gp.roles.length > 0) ? gp.roles[0].role : null;
+        const userSkills = gp.career_overview?.core_skills || [];
 
-        text += '\nLONG TERM GOALS (6-12 months):\n';
-        growthPlan.long_term.forEach(goal => {
-            text += `- ${goal}\n`;
-        });
-
-        text += '\nRECOMMENDED CERTIFICATIONS:\n';
-        growthPlan.certification_recommendations.forEach(cert => {
-            text += `- ${cert}\n`;
-        });
-
-        text += '\nPROJECT SUGGESTIONS:\n';
-        growthPlan.project_suggestions.forEach(project => {
-            text += `- ${project}\n`;
-        });
-
-        return text;
-    }
-
-    function sharePlan() {
-        // Share functionality (could be implemented with email or social sharing)
-        alert('Share functionality coming soon! You can download the plan and share it manually.');
-    }
-
-    let loadingModal = null;
-
-    function showLoading(text) {
-        document.getElementById('loadingText').textContent = text;
-        if (!loadingModal) {
-            loadingModal = new bootstrap.Modal(document.getElementById('loadingModal'), {
-                backdrop: 'static',
-                keyboard: false
+        if (primaryRole) {
+            console.log(`Fetching curated roadmap for: ${primaryRole}`);
+            fetch('/api/roadmap', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    role: primaryRole,
+                    skills: userSkills
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (!data.error) {
+                    console.log("Curated roadmap found successfully");
+                    renderRoadmapPhase('roadmapShortTerm', data.short_term, 'bg-primary');
+                    renderRoadmapPhase('roadmapMediumTerm', data.medium_term, 'bg-success');
+                    renderRoadmapPhase('roadmapLongTerm', data.long_term, 'bg-info');
+                } else {
+                    // Fallback to AI generated roadmap if no static one exists
+                    console.log("No static roadmap found, falling back to AI generated one");
+                    if (gp.career_roadmap) {
+                        renderRoadmapPhase('roadmapShortTerm', gp.career_roadmap.short_term, 'bg-primary');
+                        renderRoadmapPhase('roadmapMediumTerm', gp.career_roadmap.medium_term, 'bg-success');
+                        renderRoadmapPhase('roadmapLongTerm', gp.career_roadmap.long_term, 'bg-info');
+                    }
+                }
+            })
+            .catch(err => {
+                console.error("Roadmap Fetch Error:", err);
+                if (gp.career_roadmap) {
+                    renderRoadmapPhase('roadmapShortTerm', gp.career_roadmap.short_term, 'bg-primary');
+                    renderRoadmapPhase('roadmapMediumTerm', gp.career_roadmap.medium_term, 'bg-success');
+                    renderRoadmapPhase('roadmapLongTerm', gp.career_roadmap.long_term, 'bg-info');
+                }
             });
+        } else if (gp.career_roadmap) {
+            renderRoadmapPhase('roadmapShortTerm', gp.career_roadmap.short_term, 'bg-primary');
+            renderRoadmapPhase('roadmapMediumTerm', gp.career_roadmap.medium_term, 'bg-success');
+            renderRoadmapPhase('roadmapLongTerm', gp.career_roadmap.long_term, 'bg-info');
         }
-        loadingModal.show();
     }
 
-    function hideLoading() {
-        if (loadingModal) {
-            loadingModal.hide();
-            // Force remove backdrop if it persists
-            const backdrops = document.getElementsByClassName('modal-backdrop');
-            while (backdrops.length > 0) {
-                backdrops[0].parentNode.removeChild(backdrops[0]);
-            }
-            document.body.classList.remove('modal-open');
-            document.body.style.overflow = '';
-            document.body.style.paddingRight = '';
+    function renderRoadmapPhase(elementId, phaseData, colorClass) {
+        const container = document.getElementById(elementId);
+        if (!phaseData) {
+            container.innerHTML = '<p class="text-muted small">Phase data not generated.</p>';
+            return;
         }
+
+        const focusAreas = phaseData.focus_areas || phaseData.skills_to_learn || phaseData.skills || [];
+        const whatToDo = phaseData.what_to_do || [];
+        const suggestedWork = phaseData.suggested_work || phaseData.projects_to_build || phaseData.projects || [];
+        const outcomes = phaseData.outcomes || phaseData.outcome || [];
+        
+        const goal = phaseData.goal || '';
+        const dailyPractice = phaseData.daily_practice || '';
+        const projectsCount = phaseData.projects_count || '';
+
+        // Calculate 'Mastered' skills for this phase's context (mock/logical for now)
+        // In a real scenario, we'd have the 'must_have' etc lists before subtraction
+        const userSkills = (growthPlanData.growth_plan.career_overview?.core_skills || []).map(s => s.toLowerCase().trim());
+
+        container.innerHTML = `
+            ${goal ? `<div class="mb-3"><span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 w-100 py-2">Target Goal: ${goal}</span></div>` : ''}
+            
+            <div class="mb-4 text-start">
+                <h6 class="fw-bold small text-uppercase text-muted mb-2">📌 Skills to Acquire</h6>
+                <div class="d-flex flex-wrap gap-1">
+                    ${focusAreas.length > 0 ? focusAreas.map(s => `<span class="badge bg-light text-dark border small">${s}</span>`).join('') : '<span class="text-success small fw-bold"><i class="fas fa-check-circle me-1"></i>All requirements met!</span>'}
+                </div>
+            </div>
+
+            <div class="mb-4 text-start">
+                <h6 class="fw-bold small text-uppercase text-muted mb-2">🧠 What You Should Do</h6>
+                <ul class="list-unstyled small mb-0">
+                    ${whatToDo.map(w => `<li class="mb-2"><i class="fas fa-brain me-2 text-primary opacity-75"></i>${w}</li>`).join('')}
+                    ${dailyPractice ? `<li class="mb-2 text-primary fw-bold"><i class="fas fa-check-circle me-2"></i>Daily Practice: ${dailyPractice}</li>` : ''}
+                </ul>
+            </div>
+
+            <div class="mb-4 text-start">
+                <h6 class="fw-bold small text-uppercase text-muted mb-2">💻 Suggested Work</h6>
+                <ul class="list-unstyled small mb-0">
+                    ${suggestedWork.map(p => `<li class="mb-2"><i class="fas fa-code me-2 text-success opacity-75"></i>${p}</li>`).join('')}
+                    ${projectsCount ? `<li class="mb-2 text-success fw-bold"><i class="fas fa-check-circle me-2"></i>Projects Count: ${projectsCount}</li>` : ''}
+                </ul>
+            </div>
+
+            <div class="mb-0 text-start">
+                <h6 class="fw-bold small text-uppercase text-muted mb-2">🎯 Outcome</h6>
+                <ul class="list-unstyled small mb-0">
+                    ${outcomes.map(o => `<li class="mb-2"><i class="fas fa-bullseye me-2 text-info opacity-75"></i>${o}</li>`).join('')}
+                </ul>
+            </div>
+        `;
     }
 </script>
 {% endblock %}

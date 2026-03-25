@@ -109,9 +109,9 @@ class ResumeAnalyzer:
             if not line:
                 continue
             
-            # Look for company/position patterns
-            if re.search(r'(Inc|Ltd|LLC|Corporation|Company)', line) or \
-               re.search(r'(Engineer|Developer|Manager|Analyst|Director)', line):
+            # Look for company/position patterns but ensuring the line is short enough to be a title
+            if len(line) < 60 and (re.search(r'(Inc|Ltd|LLC|Corporation|Company)\b', line, re.IGNORECASE) or \
+               re.search(r'\b(Engineer|Developer|Manager|Analyst|Director|Intern|Student)\b', line, re.IGNORECASE)):
                 if current_exp:
                     experiences.append(current_exp)
                 current_exp = WorkExperience(company=line, position=line)
@@ -353,14 +353,15 @@ class ResumeOptimizer:
         self.converter = StructuredDataConverter()
     
     def optimize_for_role(self, resume_text: str, job_role: str, 
-                         job_requirements: Optional[JobRoleRequirements] = None) -> OptimizedResume:
+                         job_requirements: Optional[JobRoleRequirements] = None,
+                         user_data: Optional[Dict[str, Any]] = None) -> OptimizedResume:
         """Optimize resume for a specific job role"""
         
         # Analyze original resume
         analysis = self.analyzer.analyze_resume(resume_text)
         
         # Generate optimized content
-        optimized_content = self._generate_optimized_content(analysis, job_role, job_requirements)
+        optimized_content = self._generate_optimized_content(analysis, job_role, job_requirements, user_data=user_data)
         
         # Calculate optimization score
         optimization_score = self._calculate_optimization_score(analysis, job_requirements)
@@ -375,7 +376,8 @@ class ResumeOptimizer:
     
     def _generate_optimized_content(self, analysis: ResumeAnalysis, 
                                   job_role: str, 
-                                  requirements: Optional[JobRoleRequirements]) -> str:
+                                  requirements: Optional[JobRoleRequirements],
+                                  user_data: Optional[Dict[str, Any]] = None) -> str:
         """Generate optimized resume content using ResumeForge-X prompt"""
         
         # Load the ResumeForge-X prompt template
@@ -397,15 +399,45 @@ class ResumeOptimizer:
             job_keywords.extend(requirements.preferred_skills)
             job_keywords.extend(requirements.industry_keywords)
         
+        resume_text_to_use = analysis.original_text
+        if user_data:
+            # Construct a structured text version of user data to guide the LLM
+            user_info_parts = []
+            if user_data.get('experience') and isinstance(user_data['experience'], list):
+                user_info_parts.append("CONFIRMED EXPERIENCE:")
+                for exp in user_data['experience']:
+                    if not isinstance(exp, dict): continue
+                    user_info_parts.append(f"- {exp.get('title', 'Unknown')} at {exp.get('company', 'Unknown')}")
+                    bullets = exp.get('bullets', [])
+                    if isinstance(bullets, list):
+                        for bullet in bullets:
+                            user_info_parts.append(f"  * {bullet}")
+            
+            if user_data.get('skills') and isinstance(user_data['skills'], list):
+                user_info_parts.append(f"CONFIRMED SKILLS: {', '.join(user_data['skills'])}")
+            
+            if user_data.get('projects') and isinstance(user_data['projects'], list):
+                user_info_parts.append("CONFIRMED PROJECTS:")
+                for proj in user_data['projects']:
+                    user_info_parts.append(f"- {proj}")
+
+            if user_data.get('clarifications') and isinstance(user_data['clarifications'], list):
+                user_info_parts.append("ADDITIONAL PROJECT/EXPERIENCE DETAILS:")
+                for clar in user_data['clarifications']:
+                    user_info_parts.append(f"Q: {clar.get('question')}")
+                    user_info_parts.append(f"A: {clar.get('answer')}")
+            
+            user_info_text = "\n".join(user_info_parts)
+            # Prepend user data to the prompt context
+            resume_text_to_use = f"{user_info_text}\n\nORIGINAL RESUME TEXT:\n{analysis.original_text}"
+
         # Format the prompt
-        # Note: We must use double braces for JSON structural elements in the template
-        # but since the template file already has {{ for meta etc., we just need to pass the strings.
         try:
             prompt = prompt_template.format(
                 JOB_TITLE=job_title,
                 COMPANY_NAME=company_name,
                 JOB_KEYWORDS=", ".join(job_keywords) if job_keywords else "standard industry keywords",
-                resume_text=analysis.original_text
+                resume_text=resume_text_to_use
             )
         except KeyError as e:
             # Handle cases where formatting might fail if template wasn't escaped correctly

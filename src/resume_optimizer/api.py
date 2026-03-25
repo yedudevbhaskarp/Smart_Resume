@@ -55,10 +55,10 @@ class ResumeOptimizationAPI:
             return self.converter.convert_to_json(structured)
         else:
             return self._structured_to_dict(structured)
-    
     def optimize_resume(self, resume_text: str, job_role: str, 
                        job_requirements: Optional[Dict[str, Any]] = None,
-                       output_format: str = "dict") -> Dict[str, Any]:
+                       output_format: str = "dict",
+                       user_data: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """
         Optimize resume for specific job role
         
@@ -86,7 +86,7 @@ class ResumeOptimizationAPI:
             else:
                 req_obj = job_requirements  # Already a JobRoleRequirements object
         
-        optimized = self.optimizer.optimize_for_role(resume_text, job_role, req_obj)
+        optimized = self.optimizer.optimize_for_role(resume_text, job_role, req_obj, user_data=user_data)
         
         if output_format == "json":
             return self._optimized_to_json(optimized)

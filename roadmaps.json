@@ -1,0 +1,82 @@
+{
+  "frontend developer": {
+    "short_term": {
+      "focus_areas": [
+        "JavaScript (ES6+)",
+        "React Basics",
+        "HTML, CSS",
+        "Git & GitHub"
+      ],
+      "what_to_do": [
+        "Practice coding daily (30-60 mins)",
+        "Learn debugging and error handling",
+        "Read real code (GitHub projects)"
+      ],
+      "suggested_work": [
+        "Portfolio Website",
+        "To-Do App",
+        "Weather App"
+      ],
+      "projects_count": "2-3 small projects",
+      "daily_practice": "60 mins coding",
+      "goal": "Internship Ready",
+      "outcomes": [
+        "Clear understanding of basics",
+        "2-3 deployed projects",
+        "Strong frontend fundamentals"
+      ]
+    },
+    "medium_term": {
+      "focus_areas": [
+        "Advanced React",
+        "State Management (Redux)",
+        "API Integration",
+        "Authentication"
+      ],
+      "what_to_do": [
+        "Solve intermediate coding problems",
+        "Start mock interviews",
+        "Improve resume & LinkedIn"
+      ],
+      "suggested_work": [
+        "E-commerce UI",
+        "Dashboard App",
+        "Blog Platform (Full-stack)"
+      ],
+      "projects_count": "2 major projects",
+      "daily_practice": "120 mins coding",
+      "goal": "Job Ready",
+      "outcomes": [
+        "Job-ready portfolio",
+        "Understand real-world development",
+        "Start applying for internships/jobs"
+      ]
+    },
+    "long_term": {
+      "focus_areas": [
+        "Next.js",
+        "TypeScript",
+        "Performance Optimization",
+        "Testing (Jest)"
+      ],
+      "what_to_do": [
+        "Practice advanced DSA",
+        "Participate in coding contests",
+        "Contribute to open source"
+      ],
+      "suggested_work": [
+        "Production-level SaaS UI",
+        "Scalable Web App",
+        "Open-source contribution"
+      ],
+      "projects_count": "1-2 high-quality projects",
+      "daily_practice": "Variable (Complex tasks)",
+      "goal": "Industry Level Expert",
+      "outcomes": [
+        "Ready for full-time roles",
+        "Strong problem-solving ability",
+        "Competitive for product company interviews"
+      ]
+    }
+  }
+}

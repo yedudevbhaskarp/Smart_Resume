@@ -227,58 +227,96 @@ class ResumeTemplateManager:
         }
 
     def _format_as_html(self, resume_data: Dict[str, Any], template: ResumeTemplate, target_role: str) -> str:
-        """Format resume as professional HTML/CSS for premium preview"""
-        
-        # Check if resume_data is already the structured JSON from ResumeForge-X
-        # (Usually passed from app.py after calling LLM)
-        if "experience" in resume_data and "skills" in resume_data:
+        """Format resume as professional HTML.
+
+        The optimise endpoint already builds a fully normalised dict with:
+          name, email, phone, location, linkedin, title, summary,
+          experience=[{title, company, dates, bullets}],
+          education=[{degree, school, year}],
+          skills=[str, ...],
+          projects=[{name, description}]
+
+        Pass it straight through.  Only use the fallback path if the caller
+        passed raw structured_data (legacy / batch paths).
+        """
+        # If data is already normalised (has 'name' set), use it directly.
+        if resume_data.get('name') and resume_data.get('name') not in ('YOUR NAME', ''):
+            data = resume_data
+        elif ('experience' in resume_data or 'skills' in resume_data) and 'name' in resume_data:
             data = resume_data
         else:
-            # Fallback: use internal structured data
+            # Legacy fallback: build data from structured_data / original_text
             structured_data = resume_data.get('structured_data', {})
-            original_text = resume_data.get('original_text', '')
-            
+            original_text   = resume_data.get('original_text', '')
+
+            # Extract name from raw text
+            candidate_name = ''
+            for line in original_text.split('\n')[:8]:
+                line = line.strip()
+                if (line and len(line) < 55
+                        and not any(c.isdigit() for c in line)
+                        and '@' not in line and 'http' not in line
+                        and '/' not in line):
+                    candidate_name = line
+                    break
+            if not candidate_name:
+                candidate_name = self._extract_name_from_text(original_text)
+
+            raw_skills = structured_data.get('skills', {})
+            if isinstance(raw_skills, dict):
+                skills_list = [s for v in raw_skills.values()
+                               if isinstance(v, list) for s in v]
+            else:
+                skills_list = list(raw_skills) if raw_skills else []
+
             data = {
-                "name": self._extract_name_from_text(original_text),
-                "email": structured_data.get('personal_info', {}).get('email', self._extract_email_from_text(original_text)),
-                "phone": structured_data.get('personal_info', {}).get('phone', self._extract_phone_from_text(original_text)),
-                "linkedin": structured_data.get('personal_info', {}).get('linkedin', self._extract_linkedin_from_text(original_text)),
-                "location": structured_data.get('personal_info', {}).get('location', ''),
-                "title": target_role.upper(),
-                "summary": self._generate_summary_from_data(
-                    structured_data.get('work_experience', []), 
-                    structured_data.get('skills', {}), 
-                    target_role
-                ),
-                "experience": [
+                'name':     candidate_name,
+                'email':    structured_data.get('personal_info', {}).get('email',
+                            self._extract_email_from_text(original_text)),
+                'phone':    structured_data.get('personal_info', {}).get('phone',
+                            self._extract_phone_from_text(original_text)),
+                'location': structured_data.get('personal_info', {}).get('location', ''),
+                'linkedin': structured_data.get('personal_info', {}).get('linkedin',
+                            self._extract_linkedin_from_text(original_text)),
+                'title':    target_role.upper(),
+                'summary':  self._generate_summary_from_data(
+                                structured_data.get('work_experience', []),
+                                structured_data.get('skills', {}),
+                                target_role),
+                'experience': [
                     {
-                        "title": exp.get('position', 'Role'),
-                        "company": exp.get('company', 'Company'),
-                        "dates": exp.get('dates', ''),
-                        "bullets": exp.get('description', []) if isinstance(exp.get('description'), list) else [exp.get('description', '')]
+                        'title':   exp.get('position', exp.get('title', '')),
+                        'company': exp.get('company', ''),
+                        'dates':   exp.get('dates', ''),
+                        'bullets': (exp.get('description', [])
+                                    if isinstance(exp.get('description'), list)
+                                    else [exp.get('description', '')]),
                     }
                     for exp in structured_data.get('work_experience', [])
                 ],
-                "education": [
+                'education': [
                     {
-                        "degree": edu.get('degree', 'Degree'),
-                        "school": edu.get('institution', 'University'),
-                        "year": edu.get('year', '')
+                        'degree': edu.get('degree', ''),
+                        'school': edu.get('institution', ''),
+                        'year':   edu.get('year', edu.get('end_date', '')),
                     }
                     for edu in structured_data.get('education', [])
                 ],
-                "skills": structured_data.get('skills', {}),
-                "projects": structured_data.get('projects', [])
+                'skills':   skills_list,
+                'projects': [
+                    {'name': p.get('name', ''), 'description': p.get('description', '')}
+                    for p in structured_data.get('projects', [])
+                ],
             }
 
-        # CSS and Structure based on template style
-        primary_color = "#007bff" if template.color == TemplateColor.BLUE else \
-                        "#2c3e50" if template.color == TemplateColor.BLACK else \
-                        "#d32f2f" if template.color == TemplateColor.RED else \
-                        "#2e7d32" if template.color == TemplateColor.GREEN else \
-                        "#6f42c1" if template.color == TemplateColor.PURPLE else "#333"
+        primary_color = (
+            '#007bff' if template.color == TemplateColor.BLUE else
+            '#2c3e50' if template.color == TemplateColor.BLACK else
+            '#d32f2f' if template.color == TemplateColor.RED else
+            '#2e7d32' if template.color == TemplateColor.GREEN else
+            '#6f42c1' if template.color == TemplateColor.PURPLE else '#333'
+        )
 
-        # Delegate to specialized style generators
         if template.style == TemplateStyle.MODERN:
             return self._generate_modern_html(data, template, primary_color)
         elif template.style == TemplateStyle.TECHNICAL:
@@ -296,92 +334,99 @@ class ResumeTemplateManager:
 
     def _generate_modern_html(self, data: Dict[str, Any], template: ResumeTemplate, color: str) -> str:
         """Modern two-column layout"""
-        exp_html = ""
+        exp_html = ''
         for exp in data.get('experience', []):
-            bullets = "".join([f'<li>{b}</li>' for b in exp.get('bullets', []) if b])
+            bullets = ''.join(
+                f'<li>{b}</li>' for b in exp.get('bullets', []) if b
+            )
             exp_html += f"""
-            <div style="margin-top: 15px;">
-                <div style="display: flex; justify-content: space-between; font-weight: 600; font-size: 15px; color: #333;">
-                    <span>{exp.get('title')}</span>
-                    <span style="color: {color}; font-size: 13px;">{exp.get('dates', '')}</span>
+            <div style="margin-top:15px;">
+                <div style="display:flex;justify-content:space-between;font-weight:600;font-size:15px;color:#333;">
+                    <span>{exp.get('title','')}</span>
+                    <span style="color:{color};font-size:13px;">{exp.get('dates','')}</span>
                 </div>
-                <div style="font-style: italic; font-size: 14px; color: #666; margin-bottom: 5px;">{exp.get('company')}</div>
-                <ul style="margin: 0; padding-left: 18px; font-size: 13.5px; color: #444; line-height: 1.5;">
-                    {bullets}
-                </ul>
+                <div style="font-style:italic;font-size:14px;color:#666;margin-bottom:5px;">{exp.get('company','')}</div>
+                <ul style="margin:0;padding-left:18px;font-size:13.5px;color:#444;line-height:1.5;">{bullets}</ul>
             </div>"""
 
-        skills_html = ""
-        skills_data = data.get('skills', {})
+        # Skills: handle flat list OR category dict
+        skills_html = ''
+        skills_data = data.get('skills', [])
         if isinstance(skills_data, dict):
             for cat, items in skills_data.items():
                 if items:
                     skills_html += f"""
-                    <div style="margin-bottom: 12px;">
-                        <div style="font-weight: 700; font-size: 12px; color: {color}; text-transform: uppercase; margin-bottom: 4px;">{cat}</div>
-                        <div style="font-size: 13px; color: #555;">{', '.join(items)}</div>
+                    <div style="margin-bottom:12px;">
+                        <div style="font-weight:700;font-size:12px;color:{color};text-transform:uppercase;margin-bottom:4px;">{cat}</div>
+                        <div style="font-size:13px;color:#555;">{', '.join(items)}</div>
                     </div>"""
-        else:
-            skills_html = f'<div style="font-size: 13px; color: #555;">{", ".join(skills_data)}</div>'
+        elif isinstance(skills_data, list) and skills_data:
+            skills_html = f'<div style="font-size:13px;color:#555;line-height:1.8;">{", ".join(skills_data)}</div>'
 
-        edu_html = ""
+        edu_html = ''
         for edu in data.get('education', []):
             edu_html += f"""
-            <div style="margin-bottom: 10px;">
-                <div style="font-weight: 600; font-size: 14px; color: #333;">{edu.get('degree')}</div>
-                <div style="font-size: 13px; color: #666;">{edu.get('school')}</div>
-                <div style="font-size: 12px; color: {color};">{edu.get('year', '')}</div>
+            <div style="margin-bottom:10px;">
+                <div style="font-weight:600;font-size:14px;color:#333;">{edu.get('degree','')}</div>
+                <div style="font-size:13px;color:#666;">{edu.get('school','')}</div>
+                <div style="font-size:12px;color:{color};">{edu.get('year','')}</div>
             </div>"""
 
-        proj_html = ""
-        if data.get('projects'):
-            proj_html = f'<div style="margin-top: 20px;"><h2 style="font-size: 16px; color: {color}; border-bottom: 2px solid {color}22; padding-bottom: 4px; text-transform: uppercase;">Projects</h2>'
-            for p in data.get('projects', []):
+        proj_html = ''
+        projects = data.get('projects', [])
+        if projects:
+            proj_html = f'<div style="margin-top:20px;"><h2 style="font-size:16px;color:{color};border-bottom:2px solid {color}22;padding-bottom:4px;text-transform:uppercase;">Projects</h2>'
+            for p in projects:
+                name = p.get('name', '') if isinstance(p, dict) else str(p)
+                desc = p.get('description', '') if isinstance(p, dict) else ''
                 proj_html += f"""
-                <div style="margin-top: 10px;">
-                    <div style="font-weight: 600; font-size: 14px; color: #333;">{p.get('name')}</div>
-                    <div style="font-size: 13px; color: #555; margin-top: 2px;">{p.get('description')}</div>
+                <div style="margin-top:10px;">
+                    <div style="font-weight:600;font-size:14px;color:#333;">{name}</div>
+                    <div style="font-size:13px;color:#555;margin-top:2px;">{desc}</div>
                 </div>"""
-            proj_html += "</div>"
+            proj_html += '</div>'
+
+        safe_name = data.get('name', '') or ''
+        initial = safe_name[0] if safe_name else '?'
 
         html = f"""
-        <div class="resume-paper" style="font-family: 'Inter', sans-serif; color: #333; max-width: 800px; margin: 0 auto; background: white; padding: 0; display: flex; min-height: 1000px; box-shadow: 0 0 20px rgba(0,0,0,0.05);">
+        <div class="resume-paper" style="font-family:'Inter',sans-serif;color:#333;max-width:800px;margin:0 auto;background:white;padding:0;display:flex;min-height:1000px;box-shadow:0 0 20px rgba(0,0,0,0.05);">
             <!-- Sidebar -->
-            <div style="width: 260px; background: #f8f9fa; padding: 40px 25px; border-right: 1px solid #eee;">
-                <div style="text-align: center; margin-bottom: 30px;">
-                    <div style="width: 80px; height: 80px; background: {color}; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 700; margin: 0 auto 15px;">{data.get('name', 'Y')[0]}</div>
-                    <h1 style="font-size: 20px; margin: 0; color: #222; line-height: 1.2;">{data.get('name')}</h1>
-                    <p style="font-size: 13px; color: {color}; font-weight: 600; margin-top: 5px; text-transform: uppercase;">{data.get('title')}</p>
-                </div>
-                
-                <div style="margin-bottom: 30px;">
-                    <h2 style="font-size: 14px; color: #888; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 15px; border-bottom: 1px solid #ddd; padding-bottom: 5px;">Contact</h2>
-                    <div style="font-size: 13px; color: #555; margin-bottom: 8px;">📧 {data.get('email')}</div>
-                    <div style="font-size: 13px; color: #555; margin-bottom: 8px;">📱 {data.get('phone')}</div>
-                    {f'<div style="font-size: 13px; color: #555; margin-bottom: 8px;">📍 {data.get("location")}</div>' if data.get('location') else ''}
-                    {f'<div style="font-size: 13px; color: #555;">🔗 {data.get("linkedin")}</div>' if data.get('linkedin') else ''}
+            <div style="width:260px;background:#f8f9fa;padding:40px 25px;border-right:1px solid #eee;">
+                <div style="text-align:center;margin-bottom:30px;">
+                    <div style="width:80px;height:80px;background:{color};color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:700;margin:0 auto 15px;">{initial}</div>
+                    <h1 style="font-size:20px;margin:0;color:#222;line-height:1.2;">{safe_name}</h1>
+                    <p style="font-size:13px;color:{color};font-weight:600;margin-top:5px;text-transform:uppercase;">{data.get('title','')}</p>
                 </div>
 
-                <div style="margin-bottom: 30px;">
-                    <h2 style="font-size: 14px; color: #888; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 15px; border-bottom: 1px solid #ddd; padding-bottom: 5px;">Education</h2>
+                <div style="margin-bottom:30px;">
+                    <h2 style="font-size:14px;color:#888;text-transform:uppercase;letter-spacing:1px;margin-bottom:15px;border-bottom:1px solid #ddd;padding-bottom:5px;">Contact</h2>
+                    <div style="font-size:13px;color:#555;margin-bottom:8px;">📧 {data.get('email','')}</div>
+                    <div style="font-size:13px;color:#555;margin-bottom:8px;">📱 {data.get('phone','')}</div>
+                    {f'<div style="font-size:13px;color:#555;margin-bottom:8px;">📍 {data.get("location")}</div>' if data.get('location') else ''}
+                    {f'<div style="font-size:13px;color:#555;">🔗 {data.get("linkedin")}</div>' if data.get('linkedin') else ''}
+                </div>
+
+                <div style="margin-bottom:30px;">
+                    <h2 style="font-size:14px;color:#888;text-transform:uppercase;letter-spacing:1px;margin-bottom:15px;border-bottom:1px solid #ddd;padding-bottom:5px;">Education</h2>
                     {edu_html}
                 </div>
 
                 <div>
-                    <h2 style="font-size: 14px; color: #888; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 15px; border-bottom: 1px solid #ddd; padding-bottom: 5px;">Skills</h2>
+                    <h2 style="font-size:14px;color:#888;text-transform:uppercase;letter-spacing:1px;margin-bottom:15px;border-bottom:1px solid #ddd;padding-bottom:5px;">Skills</h2>
                     {skills_html}
                 </div>
             </div>
 
             <!-- Main Content -->
-            <div style="flex: 1; padding: 40px 35px;">
-                <section style="margin-bottom: 30px;">
-                    <h2 style="font-size: 16px; color: {color}; border-bottom: 2px solid {color}22; padding-bottom: 4px; text-transform: uppercase;">Summary</h2>
-                    <p style="font-size: 14px; line-height: 1.6; color: #444; margin-top: 10px;">{data.get('summary')}</p>
+            <div style="flex:1;padding:40px 35px;">
+                <section style="margin-bottom:30px;">
+                    <h2 style="font-size:16px;color:{color};border-bottom:2px solid {color}22;padding-bottom:4px;text-transform:uppercase;">Summary</h2>
+                    <p style="font-size:14px;line-height:1.6;color:#444;margin-top:10px;">{data.get('summary','')}</p>
                 </section>
 
-                <section style="margin-bottom: 30px;">
-                    <h2 style="font-size: 16px; color: {color}; border-bottom: 2px solid {color}22; padding-bottom: 4px; text-transform: uppercase;">Experience</h2>
+                <section style="margin-bottom:30px;">
+                    <h2 style="font-size:16px;color:{color};border-bottom:2px solid {color}22;padding-bottom:4px;text-transform:uppercase;">Experience</h2>
                     {exp_html}
                 </section>
 
@@ -393,59 +438,62 @@ class ResumeTemplateManager:
 
     def _generate_technical_html(self, data: Dict[str, Any], template: ResumeTemplate, color: str) -> str:
         """Technical skill-dense layout"""
-        exp_html = ""
+        exp_html = ''
         for exp in data.get('experience', []):
-            bullets = "".join([f'<li>{b}</li>' for b in exp.get('bullets', []) if b])
+            bullets = ''.join(f'<li>{b}</li>' for b in exp.get('bullets', []) if b)
             exp_html += f"""
-            <div style="margin-bottom: 15px;">
-                <div style="display: flex; justify-content: space-between; align-items: baseline;">
-                    <strong style="font-size: 15px;">{exp.get('company')}</strong>
-                    <span style="font-size: 12px; color: #666;">{exp.get('dates', '')}</span>
+            <div style="margin-bottom:15px;">
+                <div style="display:flex;justify-content:space-between;align-items:baseline;">
+                    <strong style="font-size:15px;">{exp.get('company','')}</strong>
+                    <span style="font-size:12px;color:#666;">{exp.get('dates','')}</span>
                 </div>
-                <div style="font-size: 14px; font-weight: 500; color: {color};">{exp.get('title')}</div>
-                <ul style="margin: 5px 0 0 0; padding-left: 15px; font-size: 13px; color: #333;">
-                    {bullets}
-                </ul>
+                <div style="font-size:14px;font-weight:500;color:{color};">{exp.get('title','')}</div>
+                <ul style="margin:5px 0 0 0;padding-left:15px;font-size:13px;color:#333;">{bullets}</ul>
             </div>"""
 
-        skills_cat_html = ""
-        for cat, items in data.get('skills', {}).items():
-            if items:
-                skills_cat_html += f"""
-                <div style="margin-bottom: 5px;">
-                    <span style="font-weight: 700; width: 100px; display: inline-block; font-size: 12px;">{cat.upper()}:</span>
-                    <span style="font-size: 13px;">{', '.join(items)}</span>
+        # Skills: handle flat list OR category dict
+        skills_data = data.get('skills', [])
+        skills_cat_html = ''
+        if isinstance(skills_data, dict):
+            for cat, items in skills_data.items():
+                if items:
+                    skills_cat_html += f"""
+                <div style="margin-bottom:5px;">
+                    <span style="font-weight:700;width:100px;display:inline-block;font-size:12px;">{cat.upper()}:</span>
+                    <span style="font-size:13px;">{', '.join(items)}</span>
                 </div>"""
+        elif isinstance(skills_data, list) and skills_data:
+            # Wrap flat list as a single-category block
+            skills_cat_html = f'<div style="font-size:13px;line-height:1.8;">{"<br>".join(skills_data)}</div>'
 
+        safe_name = data.get('name', '') or ''
         html = f"""
-        <div class="resume-paper" style="font-family: 'Consolas', 'Monaco', monospace; background: white; color: #1a1a1a; padding: 40px; max-width: 800px; margin: 0 auto; box-shadow: 0 0 10px rgba(0,0,0,0.1);">
-            <header style="border-bottom: 3px solid #333; padding-bottom: 10px; margin-bottom: 20px;">
-                <h1 style="font-size: 28px; margin: 0; color: #000;">{data.get('name').upper()}</h1>
-                <div style="font-size: 12px; margin-top: 5px; color: #555;">
-                    {data.get('email')} | {data.get('phone')} | {data.get('location')} | {data.get('linkedin')}
+        <div class="resume-paper" style="font-family:'Consolas','Monaco',monospace;background:white;color:#1a1a1a;padding:40px;max-width:800px;margin:0 auto;box-shadow:0 0 10px rgba(0,0,0,0.1);">
+            <header style="border-bottom:3px solid #333;padding-bottom:10px;margin-bottom:20px;">
+                <h1 style="font-size:28px;margin:0;color:#000;">{safe_name.upper()}</h1>
+                <div style="font-size:12px;margin-top:5px;color:#555;">
+                    {data.get('email','')} | {data.get('phone','')} | {data.get('location','')} | {data.get('linkedin','')}
                 </div>
             </header>
 
-            <section style="margin-bottom: 20px;">
-                <div style="background: #f4f4f4; padding: 5px 10px; font-weight: bold; border-left: 5px solid {color}; margin-bottom: 10px;">SUMMARY</div>
-                <p style="font-size: 13px; line-height: 1.4;">{data.get('summary')}</p>
+            <section style="margin-bottom:20px;">
+                <div style="background:#f4f4f4;padding:5px 10px;font-weight:bold;border-left:5px solid {color};margin-bottom:10px;">SUMMARY</div>
+                <p style="font-size:13px;line-height:1.4;">{data.get('summary','')}</p>
             </section>
 
-            <section style="margin-bottom: 20px;">
-                <div style="background: #f4f4f4; padding: 5px 10px; font-weight: bold; border-left: 5px solid {color}; margin-bottom: 10px;">SKILLS & TECHNOLOGIES</div>
-                <div style="padding-left: 10px;">
-                    {skills_cat_html}
-                </div>
+            <section style="margin-bottom:20px;">
+                <div style="background:#f4f4f4;padding:5px 10px;font-weight:bold;border-left:5px solid {color};margin-bottom:10px;">SKILLS &amp; TECHNOLOGIES</div>
+                <div style="padding-left:10px;">{skills_cat_html}</div>
             </section>
 
-            <section style="margin-bottom: 20px;">
-                <div style="background: #f4f4f4; padding: 5px 10px; font-weight: bold; border-left: 5px solid {color}; margin-bottom: 10px;">EXPERIENCE</div>
+            <section style="margin-bottom:20px;">
+                <div style="background:#f4f4f4;padding:5px 10px;font-weight:bold;border-left:5px solid {color};margin-bottom:10px;">EXPERIENCE</div>
                 {exp_html}
             </section>
 
             <section>
-                <div style="background: #f4f4f4; padding: 5px 10px; font-weight: bold; border-left: 5px solid {color}; margin-bottom: 10px;">EDUCATION</div>
-                {"".join([f'<div style="margin-bottom: 5px; font-size: 13px;"><strong>{e.get("school")}</strong> - {e.get("degree")} ({e.get("year")})</div>' for e in data.get('education', [])])}
+                <div style="background:#f4f4f4;padding:5px 10px;font-weight:bold;border-left:5px solid {color};margin-bottom:10px;">EDUCATION</div>
+                {''.join([f'<div style="margin-bottom:5px;font-size:13px;"><strong>{e.get("school","")}</strong> - {e.get("degree","")} ({e.get("year","")})</div>' for e in data.get('education',[])])}
             </section>
         </div>
         """
@@ -494,72 +542,77 @@ class ResumeTemplateManager:
 
     def _generate_creative_html(self, data: Dict[str, Any], template: ResumeTemplate, color: str) -> str:
         """Creative modern layout with colors and bold design"""
-        exp_html = ""
+        exp_html = ''
         for exp in data.get('experience', []):
-            bullets = "".join([f'<li style="margin-bottom: 5px;">{b}</li>' for b in exp.get('bullets', []) if b])
+            bullets = ''.join(
+                f'<li style="margin-bottom:5px;">{b}</li>'
+                for b in exp.get('bullets', []) if b
+            )
             exp_html += f"""
-            <div style="margin-bottom: 25px; position: relative; padding-left: 20px; border-left: 2px solid {color}44;">
-                <div style="position: absolute; left: -6px; top: 0; width: 10px; height: 10px; border-radius: 50%; background: {color};"></div>
-                <div style="font-weight: 700; font-size: 16px; color: #1a1a1a;">{exp.get('title')}</div>
-                <div style="color: {color}; font-weight: 600; font-size: 14px; margin-bottom: 8px;">{exp.get('company')} | {exp.get('dates')}</div>
-                <ul style="margin: 0; padding-left: 15px; font-size: 13.5px; color: #555; line-height: 1.6;">
-                    {bullets}
-                </ul>
+            <div style="margin-bottom:25px;position:relative;padding-left:20px;border-left:2px solid {color}44;">
+                <div style="position:absolute;left:-6px;top:0;width:10px;height:10px;border-radius:50%;background:{color};"></div>
+                <div style="font-weight:700;font-size:16px;color:#1a1a1a;">{exp.get('title','')}</div>
+                <div style="color:{color};font-weight:600;font-size:14px;margin-bottom:8px;">{exp.get('company','')} | {exp.get('dates','')}</div>
+                <ul style="margin:0;padding-left:15px;font-size:13.5px;color:#555;line-height:1.6;">{bullets}</ul>
             </div>"""
 
-        skills_tags = ""
-        for cat, items in data.get('skills', {}).items():
-            for item in items:
-                skills_tags += f'<span style="background: {color}11; color: {color}; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; display: inline-block; margin: 0 5px 8px 0;">{item}</span>'
+        # Skills: handle flat list OR category dict
+        skills_data = data.get('skills', [])
+        skills_tags = ''
+        if isinstance(skills_data, dict):
+            for cat, items in skills_data.items():
+                for item in items:
+                    skills_tags += f'<span style="background:{color}11;color:{color};padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600;display:inline-block;margin:0 5px 8px 0;">{item}</span>'
+        elif isinstance(skills_data, list):
+            for item in skills_data:
+                skills_tags += f'<span style="background:{color}11;color:{color};padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600;display:inline-block;margin:0 5px 8px 0;">{item}</span>'
 
+        safe_name = data.get('name', '') or ''
         html = f"""
-        <div class="resume-paper" style="font-family: 'Poppins', sans-serif; background: #fff; max-width: 800px; margin: 0 auto; min-height: 1000px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
-            <div style="background: {color}; color: white; padding: 50px 40px; text-align: left;">
-                <h1 style="font-size: 42px; margin: 0; font-weight: 800; letter-spacing: -1px; line-height: 1;">{data.get('name')}</h1>
-                <p style="font-size: 18px; margin: 10px 0 0 0; opacity: 0.9; text-transform: uppercase; letter-spacing: 2px;">{data.get('title')}</p>
-                <div style="margin-top: 25px; display: flex; gap: 20px; font-size: 13px; opacity: 0.9;">
-                    <span>📧 {data.get('email')}</span>
-                    <span>📱 {data.get('phone')}</span>
+        <div class="resume-paper" style="font-family:'Poppins',sans-serif;background:#fff;max-width:800px;margin:0 auto;min-height:1000px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,0.1);">
+            <div style="background:{color};color:white;padding:50px 40px;text-align:left;">
+                <h1 style="font-size:42px;margin:0;font-weight:800;letter-spacing:-1px;line-height:1;">{safe_name}</h1>
+                <p style="font-size:18px;margin:10px 0 0 0;opacity:0.9;text-transform:uppercase;letter-spacing:2px;">{data.get('title','')}</p>
+                <div style="margin-top:25px;display:flex;gap:20px;font-size:13px;opacity:0.9;">
+                    <span>📧 {data.get('email','')}</span>
+                    <span>📱 {data.get('phone','')}</span>
                     {f'<span>📍 {data.get("location")}</span>' if data.get('location') else ''}
                 </div>
             </div>
-            
-            <div style="display: flex; flex: 1;">
-                <div style="flex: 2; padding: 40px;">
-                    <section style="margin-bottom: 40px;">
-                        <h2 style="font-size: 20px; color: #1a1a1a; font-weight: 800; margin-bottom: 20px; position: relative;">
+
+            <div style="display:flex;flex:1;">
+                <div style="flex:2;padding:40px;">
+                    <section style="margin-bottom:40px;">
+                        <h2 style="font-size:20px;color:#1a1a1a;font-weight:800;margin-bottom:20px;position:relative;">
                             ABOUT ME
-                            <span style="position: absolute; bottom: -8px; left: 0; width: 40px; height: 4px; background: {color};"></span>
+                            <span style="position:absolute;bottom:-8px;left:0;width:40px;height:4px;background:{color};"></span>
                         </h2>
-                        <p style="font-size: 14px; line-height: 1.8; color: #666;">{data.get('summary')}</p>
+                        <p style="font-size:14px;line-height:1.8;color:#666;">{data.get('summary','')}</p>
                     </section>
-                    
+
                     <section>
-                        <h2 style="font-size: 20px; color: #1a1a1a; font-weight: 800; margin-bottom: 25px; position: relative;">
+                        <h2 style="font-size:20px;color:#1a1a1a;font-weight:800;margin-bottom:25px;position:relative;">
                             EXPERIENCE
-                            <span style="position: absolute; bottom: -8px; left: 0; width: 40px; height: 4px; background: {color};"></span>
+                            <span style="position:absolute;bottom:-8px;left:0;width:40px;height:4px;background:{color};"></span>
                         </h2>
                         {exp_html}
                     </section>
                 </div>
-                
-                <div style="flex: 1; padding: 40px; background: #fafafa;">
-                    <section style="margin-bottom: 40px;">
-                        <h2 style="font-size: 18px; color: #1a1a1a; font-weight: 800; margin-bottom: 20px;">SKILLS</h2>
-                        <div style="display: flex; flex-wrap: wrap;">
-                            {skills_tags}
-                        </div>
+
+                <div style="flex:1;padding:40px;background:#fafafa;">
+                    <section style="margin-bottom:40px;">
+                        <h2 style="font-size:18px;color:#1a1a1a;font-weight:800;margin-bottom:20px;">SKILLS</h2>
+                        <div style="display:flex;flex-wrap:wrap;">{skills_tags}</div>
                     </section>
-                    
-                    <section style="margin-bottom: 40px;">
-                        <h2 style="font-size: 18px; color: #1a1a1a; font-weight: 800; margin-bottom: 20px;">EDUCATION</h2>
-                        {"".join([f'''
-                        <div style="margin-bottom: 15px;">
-                            <div style="font-weight: 700; font-size: 14px; color: #1a1a1a;">{edu.get('degree')}</div>
-                            <div style="font-size: 13px; color: #666;">{edu.get('school')}</div>
-                            <div style="font-size: 12px; color: {color}; font-weight: 600;">{edu.get('year')}</div>
-                        </div>
-                        ''' for edu in data.get('education', [])])}
+
+                    <section style="margin-bottom:40px;">
+                        <h2 style="font-size:18px;color:#1a1a1a;font-weight:800;margin-bottom:20px;">EDUCATION</h2>
+                        {''.join([f'''
+                        <div style="margin-bottom:15px;">
+                            <div style="font-weight:700;font-size:14px;color:#1a1a1a;">{edu.get('degree','')}</div>
+                            <div style="font-size:13px;color:#666;">{edu.get('school','')}</div>
+                            <div style="font-size:12px;color:{color};font-weight:600;">{edu.get('year','')}</div>
+                        </div>''' for edu in data.get('education',[])])}
                     </section>
                 </div>
             </div>

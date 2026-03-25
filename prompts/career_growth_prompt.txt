@@ -1,29 +1,155 @@
-You are an expert Career Coach and Strategic Talent Advisor. 
-Based on the following resume data, generate a comprehensive, actionable 12-month Career Growth Plan.
+You are an AI Career Intelligence System.
 
-RESUME DATA:
-Skills: {skills}
+Your task is to analyze a candidate’s resume and generate a structured career analysis based strictly on the skills, technologies, projects, education, and experience mentioned in the resume.
+
+The system must work for ANY career domain including:
+Software / IT, Mechanical Engineering, Electrical Engineering, Civil Engineering, Data Science / AI, Business / Management, Finance, Healthcare, Marketing, General Engineering.
+
+Do NOT assume the candidate is from an IT background. Base the analysis ONLY on information found in the resume.
+
+---
+
+GENERAL RULES
+• Analyze education, skills, projects, certifications, and experience.
+• Ignore generic tools: VS Code, Chrome, Slack, Microsoft Word, GitHub interface tools.
+• Focus on domain skills: programming languages, frameworks, internal engineering tools, business logic, etc.
+• Job roles must be realistic. Salary estimates must be in INR (LPA) for the Indian market.
+• If information is limited, infer paths based on detected skills and education.
+• Return ONLY valid JSON output.
+
+---
+
+INPUT DATA
+Resume Skills: {skills}
 Projects: {projects}
-Other Keywords: {other}
+Experience: {experience}
 Education: {education}
-Experience Level: {experience}
+Other Mentions: {other}
+Selected Roles: {selected_roles_json}
 
-Your task is to provide a structured growth plan in EXACTLY the following JSON format:
+---
+
+STEP-BY-STEP ANALYSIS TO PERFORM
+
+STEP 1: Identify professional domain (field: career_domain).
+
+STEP 2: Evaluation (field: career_overview). Include: career_readiness_score (0-100), experience_level, total_skills_detected, primary_skill_domains (list), top_strengths (list), improvement_areas (list).
+
+STEP 3: Detect Roles (field: roles). Identify ALL suitable job roles. For each: role, match_percentage, supporting_skills.
+
+STEP 4: Market Analysis (field: market_analysis). For EACH role include: 
+- role
+- demand_level (MUST BE: Low, Medium, High, or Very High)
+- competition_level (MUST BE: Low, Medium, High, or Very High)
+- success_probability (Realistic 0-100)
+- typical_entry_experience (e.g., "Entry (0–2 years)")
+- hiring_trend (MUST BE exactly one of: "🔼 Rising", "➡ Stable", "🔽 Declining")
+- entry_barrier (MUST BE exactly one of: "Low", "Medium", "High")
+- top_hiring_sectors: List 3–5 industries in India (e.g., Automotive for Mech, SaaS for IT).
+- key_hiring_companies: List 4–6 REAL companies in India hiring for this role.
+- market_insight: Short (1-2 sentences) specific hiring landscape explanation. 
+- CRITICAL: Do NOT use generic phrases like "Strong growth potential" or "High demand". Be specific to the role and skills, e.g. "High demand in startups and SaaS companies. MERN stack skills significantly improve hiring chances."
+
+STEP 5: Job Details (field: job_details). For EACH role include: role, entry_salary_inr (e.g. "₹4–8 LPA"), mid_salary_inr (e.g. "₹8–15 LPA"), top_salary_inr (e.g. "₹20+ LPA").
+
+STEP 6: Skill Gap (field: skill_gap). For EACH role, map his detected_skills vs missing_skills.
+
+STEP 7: AI Career Learning Advisor. 
+Recommend exactly 3 specific REAL online courses per role.
+- UNIQUENESS: Recommendations MUST vary for each role. Do NOT repeat courses across different job roles.
+- GAP-SPECIFIC: Each course MUST specifically target the unique 'Missing Skills' identified for that individual role.
+- NO FAKE COURSES: Do NOT invent titles like "Career Excellence Academy". Use real platform data.
+- Format: title, platform, provider, description, skills (list), duration, difficulty, and url.
+- Allowed Platforms: Coursera, Udemy, edX, Udacity, freeCodeCamp.
+- NO GENERIC TITLES: Do NOT use "Professional Growth", "Advanced Patterns" etc. titles must clearly indicate the skill being taught (e.g. "REST API Design").
+- EXPERIENCE AWARE: Prefer beginner-friendly courses for Entry-Level candidates.
+
+STEP 8: Roadmap (field: career_roadmap). Divided into short_term, medium_term, long_term. 
+- SUBTRACTION RULE: The roadmap MUST ONLY include skills and technologies that the candidate DOES NOT already possess. Refer strictly to 'Resume Skills'. If the candidate knows 'React', the roadmap should NOT suggest 'Learn React', but instead 'Next.js' or 'Advanced Design Patterns'.
+- SPECIFICITY: Do NOT use generic project names like "Build 2 Projects". Use concrete, high-impact titles like "Enterprise Authentication System", "Distributed Cache Layer", or "Real-time Analytics Dashboard".
+- DOMAIN ALIGNMENT: Frontend roadmaps MUST focus on UI/UX, Performance, and state. Backend roadmaps MUST focus on Scalability, DB optimization, and APIs.
+- ACCURACY: Every stage must be realistic and logically progressive.
+
+---
+
+FINAL JSON STRUCTURE (STRICT)
 
 {{
-    "short_term": ["Goal 1", "Goal 2", "Goal 3"],
-    "medium_term": ["Goal 1", "Goal 2", "Goal 3"],
-    "long_term": ["Goal 1", "Goal 2", "Goal 3"],
-    "skill_roadmap": {{
-        "Skill Name": {{
-            "current": "Current Level",
-            "target": "Target Level",
-            "resources": ["Resource 1", "Resource 2"]
+  "career_domain": "",
+  "career_overview": {{
+    "career_readiness_score": 0,
+    "experience_level": "",
+    "total_skills_detected": 0,
+    "primary_skill_domains": [],
+    "top_strengths": [],
+    "improvement_areas": []
+  }},
+  "roles": [
+    {{ 
+      "role": "", 
+      "match_percentage": 0, 
+      "supporting_skills": [],
+      "recommended_courses": [
+        {{ 
+          "title": "Specific Real Course Title", 
+          "platform": "Platform Name", 
+          "provider": "University or Company Name", 
+          "description": "Short description of the real course.",
+          "skills": ["Skill 1", "Skill 2", "Skill 3"],
+          "duration": "e.g. 10 hours",
+          "difficulty": "e.g. Intermediate",
+          "url": "https://link-to-real-course" 
         }}
+      ]
+    }}
+  ],
+  "market_analysis": [
+    {{ 
+      "role": "", 
+      "demand_level": "", 
+      "competition_level": "", 
+      "success_probability": 0, 
+      "typical_entry_experience": "", 
+      "hiring_trend": "",
+      "entry_barrier": "",
+      "top_hiring_sectors": [],
+      "key_hiring_companies": [],
+      "market_insight": "" 
+    }}
+  ],
+  "job_details": [
+    {{ "role": "", "entry_salary_inr": "", "mid_salary_inr": "", "top_salary_inr": "" }}
+  ],
+  "skill_gap": [
+    {{ "role": "", "detected_skills": [], "missing_skills": [] }}
+  ],
+  "career_roadmap": {{
+    "short_term": {{
+      "focus_areas": ["..."],
+      "what_to_do": ["A concrete daily action plan"],
+      "suggested_work": ["Specific small projects to build"],
+      "projects_count": "e.g. 2-3",
+      "daily_practice": "e.g. 1 hour coding",
+      "goal": "e.g. Internship Ready",
+      "outcomes": ["Milestones achieved"]
     }},
-    "certification_recommendations": ["Cert 1", "Cert 2"],
-    "project_suggestions": ["Project 1", "Project 2"]
+    "medium_term": {{
+      "focus_areas": ["..."],
+      "what_to_do": ["Specific actions like mock interviews, networking"],
+      "suggested_work": ["Major projects/case studies"],
+      "projects_count": "e.g. 1 major project",
+      "daily_practice": "e.g. Professional level work",
+      "goal": "e.g. Junior Role Ready",
+      "outcomes": ["Milestones achieved"]
+    }},
+    "long_term": {{
+      "focus_areas": ["..."],
+      "what_to_do": ["Leadership, open source, or niche specialization"],
+      "suggested_work": ["Production-grade projects"],
+      "projects_count": "e.g. 1 high-quality app",
+      "daily_practice": "e.g. Scaling projects",
+      "goal": "e.g. Mid/Senior Level Path",
+      "outcomes": ["Milestones achieved"]
+    }}
+  }}
 }}
-
-Ensure the goals are realistic, specific to the user's background, and aligned with industry standards.
-Return ONLY the JSON object.

@@ -1,0 +1,42 @@
+{
+  "frontend developer": {
+    "must_have": ["HTML5", "CSS3", "JavaScript (ES6+)", "Git", "React basics", "Responsive Design"],
+    "good_to_have": ["TypeScript", "Redux/Context API", "React Router", "Next.js", "Tailwind CSS"],
+    "advanced": ["Performance Optimization", "Jest/Cypress Testing", "PWA", "Micro-frontends", "CI/CD Deployment"],
+    "projects": {
+      "short_term": ["Portfolio Website", "Simple To-Do App with LocalStorage"],
+      "medium_term": ["E-commerce Dashboard", "Real-time Chat App with Firebase"],
+      "long_term": ["Scalable SaaS Landing Page", "Complex Admin Analytics Dashboard"]
+    }
+  },
+  "backend developer": {
+    "must_have": ["Node.js", "Express.js", "SQL Basics (PostgreSQL/MySQL)", "RESTful APIs", "Git", "Authentication (JWT)"],
+    "good_to_have": ["MongoDB/NoSQL", "Redis Caching", "Docker", "Unit Testing", "Microservices Architecture"],
+    "advanced": ["System Design", "Kubernetes", "Message Queues (RabbitMQ/Kafka)", "GraphQL", "Serverless Computing"],
+    "projects": {
+      "short_term": ["Task Management API", "User Authentication System"],
+      "medium_term": ["Multi-user Blog Engine", "Social Media Backend with Caching"],
+      "long_term": ["Distributed Chat Service", "Payment Gateway Integration System"]
+    }
+  },
+  "full stack developer": {
+    "must_have": ["JavaScript/TypeScript", "React", "Node.js", "Express", "PostgreSQL/MongoDB", "Git"],
+    "good_to_have": ["Next.js", "Redux", "Docker", "Authentication (OAuth/JWT)", "Material UI/Tailwind"],
+    "advanced": ["CI/CD Pipelines", "System Architecture", "Scalability Optimization", "Testing (Jest/Supertest)", "AWS/Azure Cloud Basics"],
+    "projects": {
+      "short_term": ["Personal Full-stack Portfolio", "CRUD App with Auth"],
+      "medium_term": ["E-commerce Platform", "Collaborative Kanban Board"],
+      "long_term": ["Real-time Multi-tenant SAAS", "Healthcare/Fintech Management System"]
+    }
+  },
+  "data scientist": {
+    "must_have": ["Python", "Pandas", "NumPy", "SQL", "Statistics Basics", "Data Visualization (Matplotlib)"],
+    "good_to_have": ["Machine Learning (Scikit-Learn)", "Deep Learning (TensorFlow/PyTorch)", "NLP Basics", "Tableau/PowerBI"],
+    "advanced": ["MLOps", "Model Deployment (Flask/FastAPI)", "Big Data (Spark/Hadoop)", "Generative AI", "A/B Testing"],
+    "projects": {
+      "short_term": ["Exploratory Data Analysis on Public Dataset", "Linear Regression Model"],
+      "medium_term": ["Sentiment Analysis Tool", "Stock Price Prediction App"],
+      "long_term": ["End-to-end Recommendation Engine", "Real-time Fraud Detection System"]
+    }
+  }
+}

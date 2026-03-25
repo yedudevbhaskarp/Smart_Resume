@@ -4,9 +4,9 @@ Integration layer for Resume Optimization Platform with existing Career Recommen
 from typing import Dict, Any, List, Optional
 import json
 
-from .api import ResumeOptimizationAPI
+from src.resume_optimizer.api import ResumeOptimizationAPI
 from .models import JobRoleRequirements
-from ..career_recommender import generate_career_guidance
+from src.llm_client import generate_career_guidance, generate_clarification_questions
 
 
 class ResumeOptimizationIntegration:
@@ -45,19 +45,27 @@ class ResumeOptimizationIntegration:
             'projects': projects,
             'other': other_keywords,
             'education': [edu['degree'] for edu in structured_data.get('education', [])],
-            'experience': 'Fresher' if len(structured_data.get('work_experience', [])) == 0 else 'Experienced'
+            'experience_level': 'Fresher' if len(structured_data.get('work_experience', [])) == 0 else 'Experienced',
+            'work_experience': structured_data.get('work_experience', []),
+            'full_education': structured_data.get('education', []),
+            'raw_structured': structured_data
         }
         
         career_guidance = generate_career_guidance(resume_data)
         
+        # Generate smart follow-up questions
+        questions = generate_clarification_questions(resume_data)
+        
         return {
             'resume_analysis': analysis,
             'career_guidance': career_guidance,
-            'extracted_data': resume_data
+            'extracted_data': resume_data,
+            'clarification_questions': questions
         }
     
     def optimize_for_recommended_roles(self, resume_text: str, 
-                                     max_roles: int = 3) -> Dict[str, Any]:
+                                     max_roles: int = 3,
+                                     user_data: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """
         Optimize resume for top recommended career roles
         
@@ -86,7 +94,7 @@ class ResumeOptimizationIntegration:
             
             # Optimize resume
             optimized = self.optimization_api.optimize_resume(
-                resume_text, role, job_requirements
+                resume_text, role, job_requirements, user_data=user_data
             )
             
             optimizations[role] = optimized

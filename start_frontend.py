@@ -12,6 +12,11 @@ sys.path.insert(0, str(project_root / 'frontend'))
 
 def main():
     """Start the Flask frontend application"""
+    # Fix for Windows Unicode issues with emojis
+    if sys.platform == 'win32':
+        import io
+        sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
+    
     print("🚀 Starting Resume Optimization Platform Frontend...")
     print("=" * 50)
     
